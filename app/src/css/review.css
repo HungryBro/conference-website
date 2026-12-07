@@ -41,3 +41,8 @@
 .r-msg.error { background: #FDE8E7; color: #912018; }
 .r-msg:empty { display: none; }
 .r-mock { font-size: 14px; color: var(--muted); }
+
+/* registration form (BL-03) */
+fieldset.r-field { border: 0; margin: 0; padding: 0; min-width: 0; }
+.rg-choice { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 400; color: var(--text); }
+.rg-choice input { width: 20px; height: 20px; accent-color: var(--primary); }

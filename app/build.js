@@ -260,7 +260,7 @@ ${body}
 </footer>
 
 <button class="to-top" type="button" aria-label="${U("กลับขึ้นด้านบน", "Back to top")}">${icon("up", 22)}</button>
-<script src="${asset("js/main.js")}" defer></script>${PAGES[CUR].review ? reviewAssets() : ""}
+<script src="${asset("js/main.js")}" defer></script>${PAGES[CUR].review ? reviewAssets() : CUR === "registration" ? `<link rel="stylesheet" href="${asset("css/review.css")}"><script src="${asset("js/registration.js")}" defer></script>` : ""}
 </body>
 </html>
 `;
@@ -561,7 +561,8 @@ const pages = {
     const R = D.registration;
     return subpage(U("ข้อมูลการลงทะเบียนเข้าร่วมงาน", "How to register for the conference."), [
       { id: "types", title: U("ประเภทผู้เข้าร่วม", "Participant Types"), html: `<div class="table-wrap"><table><thead><tr><th>${U("ประเภท", "Type")}</th><th>${U("รายละเอียด", "Details")}</th><th>${U("ค่าลงทะเบียน", "Fee")}</th></tr></thead><tbody>${join(R.types, (r) => `<tr><td><strong>${esc(L(r.name))}</strong></td><td>${t(r.detail)}</td><td>${t(R.fee)}</td></tr>`)}</tbody></table></div>` },
-      { id: "how", title: U("วิธีลงทะเบียน", "How to Register"), html: note(t(R.note)) }
+      { id: "how", title: U("วิธีลงทะเบียน", "How to Register"), html: note(t(R.note)) },
+      { id: "form", title: U("แบบฟอร์มลงทะเบียน", "Registration Form"), html: registrationForm(R) }
     ]);
   },
 
@@ -583,6 +584,29 @@ const pages = {
     { id: "credits", title: U("ที่มาของภาพ", "Photo Credits"), html: `<ul class="member-list">${join(Object.values(IMG), (im) => `<li><span>${esc(im.credit)}</span><a href="${esc(im.source)}" target="_blank" rel="noopener">${U("ที่มา", "Source")} ↗</a></li>`)}</ul>` }
   ])
 };
+
+/* ---------- registration form (BL-03) ---------- */
+// Browser logic: src/js/registration.js (mock save in localStorage until the API exists)
+const registrationForm = (R) => `
+  <p class="r-mock">${U("ระบบทดลอง: ข้อมูลเก็บไว้ในเบราว์เซอร์นี้เท่านั้น จนกว่าจะมีระบบลงทะเบียนจริง", "Trial system: data stays in this browser until the real registration system is ready.")}</p>
+  <p id="rg-msg" class="r-msg" role="status" aria-live="polite" tabindex="-1"></p>
+  <form id="rg-form" class="r-form" novalidate>
+    <p class="r-hint">${U("ช่องที่มี * ต้องกรอก", "Fields marked * are required")}</p>
+    <div class="r-field"><label for="rg-name">${U("ชื่อ-นามสกุล", "Full name")} <span class="req" aria-hidden="true">*</span></label>
+      <input id="rg-name" name="name" type="text" autocomplete="name" required aria-describedby="rg-name-err"><p class="r-error" id="rg-name-err"></p></div>
+    <div class="r-field"><label for="rg-email">${U("อีเมล", "Email")} <span class="req" aria-hidden="true">*</span></label>
+      <input id="rg-email" name="email" type="email" autocomplete="email" required aria-describedby="rg-email-err"><p class="r-error" id="rg-email-err"></p></div>
+    <div class="r-field"><label for="rg-org">${U("สังกัด / สถาบัน", "Affiliation")} <span class="req" aria-hidden="true">*</span></label>
+      <input id="rg-org" name="org" type="text" autocomplete="organization" required aria-describedby="rg-org-err"><p class="r-error" id="rg-org-err"></p></div>
+    <fieldset class="r-field"><legend>${U("ประเภทผู้เข้าร่วม", "Participant type")} <span class="req" aria-hidden="true">*</span></legend>
+      ${join(R.types, (r, i) => `<label class="rg-choice"><input type="radio" name="type" value="${i}" aria-describedby="rg-type-err"> ${esc(L(r.name))}</label>`)}
+      <p class="r-error" id="rg-type-err"></p></fieldset>
+    <div class="r-field" id="rg-paper-field" hidden><label for="rg-paper">${U("รหัสบทความ (ถ้ามี)", "Paper code (if any)")}</label>
+      <input id="rg-paper" name="paper" type="text" placeholder="AI-001"></div>
+    <div class="r-field"><label for="rg-note">${U("หมายเหตุ เช่น อาหารที่แพ้", "Notes, e.g. food allergies")}</label>
+      <textarea id="rg-note" name="note" rows="3"></textarea></div>
+    <div class="r-actions"><button class="r-btn" type="submit">${U("ลงทะเบียน", "Register")}</button></div>
+  </form>`;
 
 /* ---------- review system pages ---------- */
 // Each src/review/<key>.js exports (h) => ({ intro, html }). h gives the build helpers.
