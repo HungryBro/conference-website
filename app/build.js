@@ -56,7 +56,7 @@ const PAGES = {
   venue: { slug: "venue", th: "สถานที่จัดงาน", en: "Venue", nav: { th: "สถานที่", en: "Venue" }, img: "hero" },
   contact: { slug: "contact", th: "ติดต่อเรา", en: "Contact", img: "research" },
   // Paper review system (NEW-02..NEW-08). Body of each page lives in src/review/<key>.js
-  "paper-submit": { slug: "paper-submit", th: "ส่งบทความ (ระบบ)", en: "Submit a Paper", img: "research", review: true,
+  "paper-submit": { slug: "paper-submit", th: "ส่งบทความ", en: "Submit a Paper", img: "research", review: true,
     desc: { th: "กรอกข้อมูลและอัปโหลดไฟล์", en: "Fill in details and upload" } },
   "paper-scan": { slug: "paper-scan", th: "สแกนบทความ", en: "Paper Screening", img: "panel", review: true,
     desc: { th: "ตรวจเร็ว ตีกลับ หรือส่งต่อผู้รีวิว", en: "Screen, return or assign" } },
@@ -165,11 +165,11 @@ function navHtml() {
       ${langSwitch()}
     </div>
     <ul class="nav-main">
-      <li><a class="nav-cta" href="${href("submission")}">${icon("pencil", 17)}${U("ส่งบทความ", "Submit Paper")}</a></li>
+      <li><a class="nav-cta" href="${href("paper-submit")}">${icon("pencil", 17)}${U("ส่งบทความ", "Submit Paper")}</a></li>
       ${link("home")}
       ${drop(U("เกี่ยวกับงาน", "About"), ["about", "committee", "archive"], "about")}
       ${drop(U("บทความ", "Papers"), ["cfp", "submission"], "papers")}
-      ${drop(U("ระบบพิจารณา", "Review System"), REVIEW_KEYS, "review")}
+      ${drop(U("ระบบพิจารณา", "Review System"), REVIEW_KEYS.filter((k) => k !== "paper-submit"), "review")}
       ${link("program")}
       ${link("registration")}
       ${link("venue")}
@@ -358,8 +358,8 @@ function home() {
   ${img("hero", { cls: "hero-img", lazy: false, decorative: true, priority: true })}
   <div class="container">
     <span class="status"><span class="status-dot" aria-hidden="true"></span>${t(C.status)}</span>
-    <h1>${t(C.name)}</h1>
-    <p class="alt-name" lang="${LANG === "en" ? "th" : "en"}">${esc(LANG === "en" ? C.name.th : C.name.en)}</p>
+    <h1 lang="en">${esc(C.name.en)}</h1>
+    <p class="alt-name" lang="th">${esc(C.name.th)}</p>
     <div class="acr">${t(C.acronym)}</div>
     <div class="flourish" aria-hidden="true"><span></span></div>
     <p class="theme">${U("ธีม", "Theme")}: ${t(C.theme)}</p>
@@ -369,7 +369,7 @@ function home() {
       <span>${icon("mic", 18)}${t(C.format)}</span>
     </div>
     <div class="btn-row">
-      <a class="btn btn-cdti" href="${href("submission")}">${U("ส่งบทความ", "Submit Paper")} ${icon("arrow", 20, 2.2)}</a>
+      <a class="btn btn-cdti" href="${href("paper-submit")}">${U("ส่งบทความ", "Submit Paper")} ${icon("arrow", 20, 2.2)}</a>
       <a class="btn btn-outline-light" href="${href("cfp")}">${pageName("cfp")}</a>
     </div>
   </div>
@@ -542,7 +542,7 @@ const pages = {
   submission: () => {
     const S = D.submission;
     return subpage(U("รูปแบบบทความ เทมเพลต และช่องทางส่งบทความ", "Paper format, templates and where to submit."), [
-      { id: "system", title: U("ระบบส่งบทความ", "Submission System"), html: `${note(esc(L(S.systemNote)))}<p style="margin-top:16px"><a class="btn btn-cdti" aria-disabled="true" tabindex="-1">${U("ไปที่ระบบส่งบทความ", "Go to Submission System")}</a></p>` },
+      { id: "system", title: U("ระบบส่งบทความ", "Submission System"), html: `${note(esc(L(S.systemNote)))}<p style="margin-top:16px"><a class="btn btn-cdti" href="${href("paper-submit")}">${U("ไปที่ระบบส่งบทความ", "Go to Submission System")}</a></p>` },
       { id: "format", title: U("รูปแบบบทความ", "Paper Format"), html: kv([[U("ความยาว", "Length"), t(S.length)], [U("ภาษา", "Language"), t(S.language)], [U("การพิจารณา", "Review"), t(S.review)], [U("ไฟล์ที่ส่ง", "File type"), "PDF"]]) },
       { id: "templates", title: U("เทมเพลต", "Templates"), html: `<div class="grid-2">${join(S.templates, (tp) => `<div class="card speaker"><div class="icon-tile">${icon("file", 24)}</div><div style="flex:1"><h3 style="font-size:18px">${esc(L(tp.label))}</h3><p>${tp.file ? `<a href="${esc(tp.file)}">${U("ดาวน์โหลด", "Download")}</a>` : `<span class="ph">${U("เร็ว ๆ นี้", "Coming Soon")}</span>`}</p></div></div>`)}</div>` },
       { id: "steps", title: U("ขั้นตอน", "Steps"), html: `<ol class="steps">${join(U(["เขียนบทความตามเทมเพลต", "ส่งผ่านระบบ", "รอผลการพิจารณา", "แก้ไขตามความเห็น", "ส่งฉบับสมบูรณ์"], ["Write using the template", "Submit online", "Wait for reviews", "Revise", "Send the camera-ready version"]), (x) => `<li>${x}</li>`)}</ol>` }
