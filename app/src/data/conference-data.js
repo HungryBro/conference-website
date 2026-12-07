@@ -16,6 +16,8 @@ const TBA = { th: "รอประกาศ", en: "TBA" };
 const HEAD = { th: "หัวหน้า", en: "Head" };
 const SUBHEAD = { th: "รองหัวหน้า", en: "Subhead" };
 const LEAD = { th: "ผู้รับผิดชอบ", en: "Lead" };
+const MEMBER = { th: "สมาชิก", en: "Member" };
+const PR = { th: "ประชาสัมพันธ์", en: "Public Relations" };
 
 const CONFERENCE_DATA = {
   course: {
@@ -113,13 +115,16 @@ const CONFERENCE_DATA = {
     { id: "chair", name: { th: "ประธานจัดงาน", en: "General Chair" }, duty: { th: "ประสานงานภาพรวมของทุกทีม", en: "Overall coordination" },
       people: [{ role: HEAD, name: "วีรภัทร สาลีผล" }] },
     { id: "tpc", name: { th: "ฝ่ายวิชาการ", en: "Technical Chair" }, duty: { th: "พิจารณาบทความและจัดโปรแกรม", en: "Paper review and program" },
-      people: [{ role: HEAD, name: "พชร เพิ่มพูล" }, { role: SUBHEAD, name: "พัชรนันท์" }] },
+      people: [{ role: HEAD, name: "พชร เพิ่มพูล" }, { role: SUBHEAD, name: "พัชรนันท์ หทัยภรณ์พงศ์" },
+        { role: MEMBER, name: "ชิษณุชา ธัมสัตยา" }, { role: MEMBER, name: "นราธิป วิชาธีรสกุล" }, { role: MEMBER, name: "ณิชาภัทร ปัสเสนะ" }] },
     { id: "web", name: { th: "ฝ่ายเว็บไซต์และประชาสัมพันธ์", en: "Website & Public Chair" }, duty: { th: "เว็บไซต์ ระบบส่งบทความ และการประชาสัมพันธ์", en: "Website, submission system and publicity" },
-      people: [{ role: "Frontend", name: "กฤตชัย พรายศรี" }, { role: "Backend", name: "จุลพงศ์" }] },
+      people: [{ role: "Frontend", name: "กฤตชัย พรายศรี" }, { role: "Backend", name: "จุลพงศ์ ณ ลำพูน" },
+        { role: MEMBER, name: "ณัฏฐานนท์ จันทรบุตร" }, { role: PR, name: "จิระ ทดลา" }, { role: PR, name: "ธนพนธ์ แก้วแจ่มใส" }] },
     { id: "design", name: { th: "ฝ่ายออกแบบ", en: "Design" }, duty: { th: "อัตลักษณ์ของงาน โปสเตอร์ และสื่อต่าง ๆ", en: "Visual identity, posters and media" },
-      people: [{ role: LEAD, name: "เนติ" }] },
+      people: [{ role: LEAD, name: "เนติ อนันต์กุล" }, { role: MEMBER, name: "สุภมงคล ชอบรัมย์" }] },
     { id: "venue", name: { th: "ฝ่ายสถานที่และการจัดงาน", en: "Venue & Logistics" }, duty: { th: "ห้อง อุปกรณ์ และการจัดงานในวันจริง", en: "Room, equipment and event operation" },
-      people: [{ role: HEAD, name: "กมลวรรณ" }, { role: SUBHEAD, name: "ชินวัตร" }] },
+      people: [{ role: HEAD, name: "กมลวรรณ คันศร" }, { role: SUBHEAD, name: "ชินวัตร กิตติ๊ะ" },
+        { role: MEMBER, name: "วีระชัย สงวนกิตติพันธ์" }, { role: MEMBER, name: "ศุภณัฐ ฉวีวรรณ" }] },
     { id: "pub", name: { th: "ฝ่ายสิ่งพิมพ์", en: "Publication Team" }, duty: { th: "เทมเพลตบทความและรวมเล่มบทความ", en: "Templates and proceedings" },
       people: [{ role: HEAD, name: "---" }] }
   ],
