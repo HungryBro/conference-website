@@ -99,4 +99,6 @@
   });
 
   renderOrganizer();
+  // /paper-results/#author opens the author view (linked from the /submission/ steps)
+  if (location.hash === "#author") document.querySelector('[data-view="author"]').click();
 })();
