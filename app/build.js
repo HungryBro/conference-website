@@ -54,8 +54,22 @@ const PAGES = {
   program: { slug: "program", th: "กำหนดการ", en: "Program", img: "panel" },
   registration: { slug: "registration", th: "ลงทะเบียน", en: "Registration", img: "hero" },
   venue: { slug: "venue", th: "สถานที่จัดงาน", en: "Venue", nav: { th: "สถานที่", en: "Venue" }, img: "hero" },
-  contact: { slug: "contact", th: "ติดต่อเรา", en: "Contact", img: "research" }
+  contact: { slug: "contact", th: "ติดต่อเรา", en: "Contact", img: "research" },
+  // Paper review system (NEW-02..NEW-08). Body of each page lives in src/review/<key>.js
+  "paper-submit": { slug: "paper-submit", th: "ส่งบทความ (ระบบ)", en: "Submit a Paper", img: "research", review: true,
+    desc: { th: "กรอกข้อมูลและอัปโหลดไฟล์", en: "Fill in details and upload" } },
+  "paper-scan": { slug: "paper-scan", th: "สแกนบทความ", en: "Paper Screening", img: "panel", review: true,
+    desc: { th: "ตรวจเร็ว ตีกลับ หรือส่งต่อผู้รีวิว", en: "Screen, return or assign" } },
+  reviewer: { slug: "reviewer", th: "หน้าผู้รีวิว", en: "Reviewer", img: "research", review: true,
+    desc: { th: "ให้ผลและคอมเมนต์พร้อมลงชื่อ", en: "Decision and signed comments" } },
+  "paper-results": { slug: "paper-results", th: "ส่งผลการพิจารณา", en: "Review Results", img: "panel", review: true,
+    desc: { th: "ตรวจผลแล้วส่งกลับผู้เขียน", en: "Check and send results" } },
+  "camera-ready": { slug: "camera-ready", th: "ส่งฉบับสมบูรณ์", en: "Camera-Ready", img: "poster", review: true,
+    desc: { th: "อัปโหลด PDF หรือ Word", en: "Upload PDF or Word" } },
+  "paper-report": { slug: "paper-report", th: "รายงานบทความ", en: "Paper Report", img: "hero", review: true,
+    desc: { th: "กรองตามหมวดและ Export CSV", en: "Filter by track, export CSV" } }
 };
+const REVIEW_KEYS = Object.keys(PAGES).filter((k) => PAGES[k].review);
 const pageName = (k) => (LANG === "en" ? PAGES[k].en : PAGES[k].th);
 
 // relative path from the current page back to dist/
@@ -155,6 +169,7 @@ function navHtml() {
       ${link("home")}
       ${drop(U("เกี่ยวกับงาน", "About"), ["about", "committee", "archive"], "about")}
       ${drop(U("บทความ", "Papers"), ["cfp", "submission"], "papers")}
+      ${drop(U("ระบบพิจารณา", "Review System"), REVIEW_KEYS, "review")}
       ${link("program")}
       ${link("registration")}
       ${link("venue")}
@@ -245,7 +260,7 @@ ${body}
 </footer>
 
 <button class="to-top" type="button" aria-label="${U("กลับขึ้นด้านบน", "Back to top")}">${icon("up", 22)}</button>
-<script src="${asset("js/main.js")}" defer></script>
+<script src="${asset("js/main.js")}" defer></script>${PAGES[CUR].review ? reviewAssets() : ""}
 </body>
 </html>
 `;
@@ -568,6 +583,26 @@ const pages = {
     { id: "credits", title: U("ที่มาของภาพ", "Photo Credits"), html: `<ul class="member-list">${join(Object.values(IMG), (im) => `<li><span>${esc(im.credit)}</span><a href="${esc(im.source)}" target="_blank" rel="noopener">${U("ที่มา", "Source")} ↗</a></li>`)}</ul>` }
   ])
 };
+
+/* ---------- review system pages ---------- */
+// Each src/review/<key>.js exports (h) => ({ intro, html }). h gives the build helpers.
+// Its browser script is src/js/<key>.js and optional styles src/css/<key>.css, both loaded after review-store.js / review.css.
+const REVIEW_DIR = path.join(SRC, "review");
+function reviewAssets() {
+  const css = fs.existsSync(path.join(SRC, "css", CUR + ".css")) ? `<link rel="stylesheet" href="${asset("css/" + CUR + ".css")}">` : "";
+  const js = fs.existsSync(path.join(SRC, "js", CUR + ".js")) ? `<script src="${asset("js/" + CUR + ".js")}" defer></script>` : "";
+  return `<link rel="stylesheet" href="${asset("css/review.css")}">${css}<script src="${asset("js/review-store.js")}" defer></script>${js}`;
+}
+for (const key of REVIEW_KEYS) {
+  pages[key] = () => {
+    const file = path.join(REVIEW_DIR, key + ".js");
+    const h = { U, t, esc, L, D, icon, href, asset, join, note, kv, pageName };
+    const { intro = "", html } = fs.existsSync(file)
+      ? (delete require.cache[file], require(file))(h)
+      : { html: note(U("หน้านี้กำลังพัฒนา", "This page is under construction.")) };
+    return subpage(intro, [{ id: "app", title: "", html: `<div class="review-app" id="review-app">${html}</div>` }], { wide: true });
+  };
+}
 
 /* ---------- write ---------- */
 function copyDir(from, to) {
