@@ -47,11 +47,3 @@ fieldset.r-field { border: 0; margin: 0; padding: 0; min-width: 0; }
 .rg-choice { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 400; color: var(--text); }
 .rg-choice input { width: 20px; height: 20px; accent-color: var(--primary); }
 
-/* submission flow bar: /submission/ guide + every review-system page */
-.flow ol { list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
-.flow a { display: flex; gap: 10px; align-items: flex-start; min-height: 44px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: #fff; color: var(--text); text-decoration: none; }
-.flow a:hover { background: var(--sky-50); text-decoration: none; }
-.flow a[aria-current="page"] { border-color: var(--primary); background: var(--sky-50); }
-.flow strong { display: block; color: var(--deep); font-size: 15px; }
-.flow small { display: block; color: var(--muted); font-size: 13px; }
-.flow-n { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--primary); color: #fff; font-size: 13px; font-weight: 600; display: grid; place-items: center; }
