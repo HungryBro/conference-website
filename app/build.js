@@ -169,7 +169,7 @@ function navHtml() {
       ${link("home")}
       ${drop(U("เกี่ยวกับงาน", "About"), ["about", "committee", "archive"], "about")}
       ${drop(U("บทความ", "Papers"), ["cfp", "submission"], "papers")}
-      ${drop(U("ระบบพิจารณา", "Review System"), REVIEW_KEYS.filter((k) => k !== "paper-submit"), "review")}
+      ${drop(U("ระบบพิจารณา", "Review System"), REVIEW_KEYS, "review")}
       ${link("program")}
       ${link("registration")}
       ${link("venue")}
@@ -260,7 +260,7 @@ ${body}
 </footer>
 
 <button class="to-top" type="button" aria-label="${U("กลับขึ้นด้านบน", "Back to top")}">${icon("up", 22)}</button>
-<script src="${asset("js/main.js")}" defer></script>${PAGES[CUR].review ? reviewAssets() : CUR === "registration" ? `<link rel="stylesheet" href="${asset("css/review.css")}"><script src="${asset("js/registration.js")}" defer></script>` : ""}
+<script src="${asset("js/main.js")}" defer></script>${PAGES[CUR].review ? reviewAssets() : CUR === "registration" ? `<link rel="stylesheet" href="${asset("css/review.css")}"><script src="${asset("js/registration.js")}" defer></script>` : CUR === "submission" ? `<link rel="stylesheet" href="${asset("css/review.css")}">` : ""}
 </body>
 </html>
 `;
@@ -542,10 +542,15 @@ const pages = {
   submission: () => {
     const S = D.submission;
     return subpage(U("รูปแบบบทความ เทมเพลต และช่องทางส่งบทความ", "Paper format, templates and where to submit."), [
-      { id: "system", title: U("ระบบส่งบทความ", "Submission System"), html: `${note(esc(L(S.systemNote)))}<p style="margin-top:16px"><a class="btn btn-cdti" href="${href("paper-submit")}">${U("ไปที่ระบบส่งบทความ", "Go to Submission System")}</a></p>` },
+      { id: "system", title: U("ระบบส่งและพิจารณาบทความ", "Submission & Review System"), html: `${note(esc(L(S.systemNote)))}${flowNav()}<p style="margin-top:16px"><a class="btn btn-cdti" href="${href("paper-submit")}">${U("ไปที่ระบบส่งบทความ", "Go to Submission System")}</a></p>` },
       { id: "format", title: U("รูปแบบบทความ", "Paper Format"), html: kv([[U("ความยาว", "Length"), t(S.length)], [U("ภาษา", "Language"), t(S.language)], [U("การพิจารณา", "Review"), t(S.review)], [U("ไฟล์ที่ส่ง", "File type"), "PDF"]]) },
       { id: "templates", title: U("เทมเพลต", "Templates"), html: `<div class="grid-2">${join(S.templates, (tp) => `<div class="card speaker"><div class="icon-tile">${icon("file", 24)}</div><div style="flex:1"><h3 style="font-size:18px">${esc(L(tp.label))}</h3><p>${tp.file ? `<a href="${esc(tp.file)}">${U("ดาวน์โหลด", "Download")}</a>` : `<span class="ph">${U("เร็ว ๆ นี้", "Coming Soon")}</span>`}</p></div></div>`)}</div>` },
-      { id: "steps", title: U("ขั้นตอน", "Steps"), html: `<ol class="steps">${join(U(["เขียนบทความตามเทมเพลต", "ส่งผ่านระบบ", "รอผลการพิจารณา", "แก้ไขตามความเห็น", "ส่งฉบับสมบูรณ์"], ["Write using the template", "Submit online", "Wait for reviews", "Revise", "Send the camera-ready version"]), (x) => `<li>${x}</li>`)}</ol>` }
+      { id: "steps", title: U("ขั้นตอน", "Steps"), html: `<ol class="steps">${join([
+        [U("เขียนบทความตามเทมเพลต", "Write using the template"), "#templates"],
+        [U("ส่งผ่านระบบ", "Submit online"), href("paper-submit")],
+        [U("รอผลการพิจารณา", "Wait for reviews"), href("paper-results") + "#author"],
+        [U("แก้ไขตามความเห็น", "Revise"), ""],
+        [U("ส่งฉบับสมบูรณ์", "Send the camera-ready version"), href("camera-ready")]], ([x, h]) => `<li>${h ? `<a href="${h}">${x}</a>` : x}</li>`)}</ol>` }
     ]);
   },
 
@@ -609,6 +614,11 @@ const registrationForm = (R) => `
     <div class="r-actions"><button class="r-btn" type="submit">${U("ลงทะเบียน", "Register")}</button></div>
   </form>`;
 
+/* ---------- submission flow bar: links the /submission/ guide with every review-system page ---------- */
+const FLOW = [["submission", U("อ่านรูปแบบและเทมเพลต", "Format & templates")], ...REVIEW_KEYS.map((k) => [k, L(PAGES[k].desc)])];
+const flowNav = () => `<nav class="flow" aria-label="${U("ขั้นตอนระบบส่งและพิจารณาบทความ", "Submission and review steps")}"><ol>${join(FLOW, ([k, d], i) =>
+  `<li><a href="${href(k)}"${CUR === k ? ' aria-current="page"' : ""}><span class="flow-n">${i + 1}</span><span><strong>${pageName(k)}</strong><small>${d}</small></span></a></li>`)}</ol></nav>`;
+
 /* ---------- review system pages ---------- */
 // Each src/review/<key>.js exports (h) => ({ intro, html }). h gives the build helpers.
 // Its browser script is src/js/<key>.js and optional styles src/css/<key>.css, both loaded after review-store.js / review.css.
@@ -625,7 +635,7 @@ for (const key of REVIEW_KEYS) {
     const { intro = "", html } = fs.existsSync(file)
       ? (delete require.cache[file], require(file))(h)
       : { html: note(U("หน้านี้กำลังพัฒนา", "This page is under construction.")) };
-    return subpage(intro, [{ id: "app", title: "", html: `<div class="review-app" id="review-app">${html}</div>` }], { wide: true });
+    return subpage(intro, [{ bare: true, html: flowNav() }, { id: "app", title: "", html: `<div class="review-app" id="review-app">${html}</div>` }], { wide: true });
   };
 }
 
