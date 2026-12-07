@@ -162,6 +162,17 @@ const CONFERENCE_DATA = {
     ]
   },
 
+  // ระยะเวลาพิจารณาบทความ (NEW-01) — ตัวอย่างเบื้องต้น รอทีมยืนยัน
+  reviewTimeline: [
+    { step: { th: "รับเข้า", en: "Submission" }, who: { th: "ผู้เขียน", en: "Authors" }, time: { th: "เปิดรับจนถึงวันปิดรับ (สัปดาห์ที่ 6)", en: "Until the submission deadline (week 6)" }, page: "paper-submit" },
+    { step: { th: "สแกนแบบเร็ว", en: "Quick screening" }, who: { th: "ฝ่ายวิชาการ", en: "Technical Chair" }, time: { th: "ภายใน 2 วันหลังรับเข้า", en: "Within 2 days of submission" }, page: "paper-scan" },
+    { step: { th: "ส่งต่อผู้รีวิว", en: "Assign reviewers" }, who: { th: "ฝ่ายวิชาการ", en: "Technical Chair" }, time: { th: "วันเดียวกับที่สแกนผ่าน", en: "Same day as screening" }, page: "paper-scan" },
+    { step: { th: "รีวิว", en: "Review" }, who: { th: "ผู้รีวิว", en: "Reviewers" }, time: { th: "7 วันนับจากวันที่ได้รับ", en: "7 days after assignment" }, page: "reviewer" },
+    { step: { th: "ตรวจผลและส่งกลับผู้เขียน", en: "Check and send results" }, who: { th: "ฝ่ายวิชาการ", en: "Technical Chair" }, time: { th: "2 วันหลังรีวิวเสร็จ (ไม่เกินสัปดาห์ที่ 7)", en: "2 days after review (by week 7)" }, page: "paper-results" },
+    { step: { th: "ส่งฉบับสมบูรณ์", en: "Camera-ready" }, who: { th: "ผู้เขียน", en: "Authors" }, time: { th: "5 วันหลังได้รับผล (สัปดาห์ที่ 8)", en: "5 days after results (week 8)" }, page: "camera-ready" },
+    { step: { th: "จัดหมวดและ Export ตารางนำเสนอ", en: "Group and export schedule" }, who: { th: "ฝ่ายวิชาการ", en: "Technical Chair" }, time: { th: "หลังรับฉบับสมบูรณ์ครบ", en: "After all camera-ready papers arrive" }, page: "paper-report" }
+  ],
+
   registration: {
     fee: TBA,
     note: { th: "[รายละเอียดการลงทะเบียน]", en: "[Registration details]" },
