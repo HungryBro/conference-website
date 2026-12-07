@@ -359,6 +359,7 @@ function home() {
   <div class="container">
     <span class="status"><span class="status-dot" aria-hidden="true"></span>${t(C.status)}</span>
     <h1>${t(C.name)}</h1>
+    <p class="alt-name" lang="${LANG === "en" ? "th" : "en"}">${esc(LANG === "en" ? C.name.th : C.name.en)}</p>
     <div class="acr">${t(C.acronym)}</div>
     <div class="flourish" aria-hidden="true"><span></span></div>
     <p class="theme">${U("ธีม", "Theme")}: ${t(C.theme)}</p>
