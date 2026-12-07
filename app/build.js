@@ -545,6 +545,10 @@ const pages = {
       { id: "system", title: U("ระบบส่งและพิจารณาบทความ", "Submission & Review System"), html: `${note(esc(L(S.systemNote)))}<p style="margin-top:16px"><a class="btn btn-cdti" href="${href("paper-submit")}">${U("ไปที่ระบบส่งบทความ", "Go to Submission System")}</a></p>` },
       { id: "format", title: U("รูปแบบบทความ", "Paper Format"), html: kv([[U("ความยาว", "Length"), t(S.length)], [U("ภาษา", "Language"), t(S.language)], [U("การพิจารณา", "Review"), t(S.review)], [U("ไฟล์ที่ส่ง", "File type"), "PDF"]]) },
       { id: "templates", title: U("เทมเพลต", "Templates"), html: `<div class="grid-2">${join(S.templates, (tp) => `<div class="card speaker"><div class="icon-tile">${icon("file", 24)}</div><div style="flex:1"><h3 style="font-size:18px">${esc(L(tp.label))}</h3><p>${tp.file ? `<a href="${esc(tp.file)}">${U("ดาวน์โหลด", "Download")}</a>` : `<span class="ph">${U("เร็ว ๆ นี้", "Coming Soon")}</span>`}</p></div></div>`)}</div>` },
+      { id: "timeline", title: U("ระยะเวลาพิจารณาบทความ", "Review Timeline"), lead: U("ตัวอย่างเบื้องต้น รอทีมยืนยัน", "Draft example, waiting for team confirmation"), html: `<div class="table-wrap"><table>
+        <thead><tr><th>${U("ขั้นตอน", "Step")}</th><th>${U("ผู้รับผิดชอบ", "Who")}</th><th>${U("ระยะเวลา", "Time")}</th></tr></thead>
+        <tbody>${join(D.reviewTimeline, (r) => `<tr><td><a href="${href(r.page)}">${esc(L(r.step))}</a></td><td>${esc(L(r.who))}</td><td>${esc(L(r.time))}</td></tr>`)}</tbody>
+      </table></div>` },
       { id: "steps", title: U("ขั้นตอน", "Steps"), html: `<ol class="steps">${join([
         [U("เขียนบทความตามเทมเพลต", "Write using the template"), "#templates"],
         [U("ส่งผ่านระบบ", "Submit online"), href("paper-submit")],
