@@ -1,7 +1,7 @@
 // Reviewer page (NEW-05). Static shell; src/js/reviewer.js fills it from ReviewStore.
 module.exports = ({ U, note }) => ({
-  intro: U("อ่านบทความที่ได้รับมอบหมาย แล้วส่งผลการพิจารณาพร้อมความเห็นและลงชื่อ",
-    "Read the papers assigned to you, then send a decision with signed comments."),
+  intro: U("อ่านบทความที่ได้รับมอบหมาย ให้คะแนนตามเกณฑ์ 6 ข้อ แล้วส่งผลการพิจารณาพร้อมความเห็นและลงชื่อ",
+    "Read the papers assigned to you, score them on 6 criteria, then send a decision with signed comments."),
   html: `
     ${note(U("เข้าสู่ระบบจำลอง: เลือกชื่อผู้รีวิวได้เลยโดยไม่ต้องใช้รหัสผ่าน ข้อมูลทั้งหมดเป็นข้อมูลตัวอย่างที่เก็บในเบราว์เซอร์นี้เท่านั้น",
       "Mock login: pick a reviewer name, no password needed. All data is sample data stored only in this browser."))}

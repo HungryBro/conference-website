@@ -9,17 +9,13 @@
   const say = (text, isError) => { msg.textContent = text; msg.classList.toggle("error", !!isError); };
   const kv = (rows) => `<div class="kv table-wrap">${rows.map(([k, v]) => `<div>${e(k)}</div><div class="pr-text">${v}</div>`).join("")}</div>`;
   const badge = (status) => `<span class="r-badge" data-status="${e(status)}">${e(S.label(S.STATUS, status))}</span>`;
-  const reviewRows = (r) => [
-    [U("ผลการพิจารณา", "Decision"), e(S.label(S.DECISION, r.decision))],
-    [U("ความคิดเห็น", "Comment"), e(r.comment || "-")]
-  ];
   const item = (p, body) => `<details class="pr-item"><summary><b>${e(p.id)}</b> <span>${e(p.title)}</span> ${badge(p.status)}</summary><div class="pr-body">${body}</div></details>`;
   const empty = `<p class="r-hint">${U("ไม่มีรายการ", "Nothing here.")}</p>`;
 
   function renderOrganizer() {
     const all = S.list();
     $("pr-reviewed").innerHTML = all.filter((p) => p.status === "reviewed" && p.review).map((p) => item(p, `
-      ${kv([...reviewRows(p.review),
+      ${kv([...S.reviewRows(p.review, true),
         [U("ลงชื่อผู้รีวิว", "Reviewer signature"), e(p.review.signedBy || "-")],
         [U("วันที่รีวิว", "Reviewed at"), e(S.date(p.review.at))],
         [U("อีเมลผู้เขียน", "Author email"), e(p.contactEmail)]])}
@@ -67,7 +63,7 @@
     const sent = p.resultSent && p.review && ["result_sent", "camera_ready"].includes(p.status);
     const rows = [[U("สถานะ", "Status"), badge(p.status)]];
     if (sent) {
-      rows.push(...reviewRows(p.review));
+      rows.push(...S.reviewRows(p.review, false)); // no adminNote for authors
       if (p.resultSent.showReviewer) rows.push([U("ผู้รีวิว", "Reviewer"), e(p.review.signedBy || "-")]);
       rows.push([U("วันที่ส่งผล", "Sent at"), e(S.date(p.resultSent.at))]);
     }
