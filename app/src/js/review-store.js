@@ -23,12 +23,12 @@
     result_sent:  { th: "ส่งผลแล้ว", en: "Result sent" },
     camera_ready: { th: "ส่งฉบับสมบูรณ์แล้ว", en: "Camera-ready received" }
   };
-  // Proposed decisions, waiting for team confirmation (NEW-05)
+  // Decisions, wording from the team's sample review form (NEW-05)
   const DECISION = {
-    accept: { th: "รับ (Accept)", en: "Accept" },
-    minor:  { th: "แก้ไขเล็กน้อย (Minor Revision)", en: "Minor Revision" },
-    major:  { th: "แก้ไขมาก (Major Revision)", en: "Major Revision" },
-    reject: { th: "ปฏิเสธ (Reject)", en: "Reject" }
+    accept: { th: "ตอบรับโดยไม่ต้องแก้ไข", en: "Accept without changes" },
+    minor:  { th: "ตอบรับโดยแก้ไขเล็กน้อย", en: "Accept with minor revisions" },
+    major:  { th: "แก้ไขมากแล้วส่งพิจารณาใหม่", en: "Major revisions, then resubmit" },
+    reject: { th: "ไม่ตอบรับ", en: "Reject" }
   };
   // Same 6 tracks as conference-data.js topics
   const CATEGORY = {
@@ -39,32 +39,32 @@
     iot:      { th: "อินเทอร์เน็ตของสรรพสิ่ง", en: "Internet of Things (IoT)" },
     security: { th: "ความมั่นคงปลอดภัย", en: "Security" }
   };
-  // Reviewer scoring criteria, 1-5 each. Rubric text for scores 1, 3 and 5.
+  // Reviewer scoring criteria, 1-5 each. r = rubric text for scores 1..5 (from the team's sample review form).
   const CRITERIA = {
     relevance: { th: "ความสอดคล้องกับ Scope", en: "Relevance",
       q: { th: "บทความอยู่ในขอบเขตของงานไหม", en: "Is the paper within the conference scope?" },
-      r: { th: ["ไม่เกี่ยวกับ Scope", "เกี่ยวบางส่วน หรือเน้นด้านธุรกิจมากกว่าด้านเทคนิค", "ตรงกับ Scope ชัดเจน"],
-           en: ["Not related to the scope", "Partly related, or more about business than technology", "Clearly within the scope"] } },
+      r: { th: ["ไม่เกี่ยวกับ Scope", "เกี่ยวกับ Scope เพียงเล็กน้อย", "เกี่ยวบางส่วน", "อยู่ใน Scope แต่ยังเชื่อมกับธีมของงานไม่ชัด หรือมีบางส่วนอยู่นอกขอบเขต", "ตรงกับ Scope ชัดเจน"],
+           en: ["Not related to the scope", "Only slightly related to the scope", "Partly related", "Within the scope, but weakly tied to the conference theme or partly outside it", "Clearly within the scope"] } },
     soundness: { th: "ความถูกต้องทางเทคนิค", en: "Technical Soundness",
       q: { th: "วิธีการสมเหตุสมผลและถูกต้องไหม", en: "Is the method reasonable and correct?" },
-      r: { th: ["มีข้อผิดพลาดร้ายแรง", "ใช้ได้ แต่มีจุดที่ยังไม่อธิบาย หรือยังน่าสงสัย", "ถูกต้อง อธิบายครบ ทำซ้ำได้"],
-           en: ["Serious errors", "Workable, but some parts are unexplained or doubtful", "Correct, fully explained, reproducible"] } },
+      r: { th: ["มีข้อผิดพลาดร้ายแรง", "มีข้อผิดพลาดหรือช่องโหว่หลายจุดที่กระทบผลลัพธ์ แต่ยังแก้ไขได้", "ใช้ได้ แต่มีจุดที่ยังไม่อธิบายหรือยังน่าสงสัย", "ถูกต้องโดยรวม ขาดรายละเอียดเล็กน้อย", "ถูกต้อง อธิบายครบ ทำซ้ำได้"],
+           en: ["Serious errors", "Several errors or gaps that affect the results, but fixable", "Workable, but some parts are unexplained or doubtful", "Correct overall, minor details missing", "Correct, fully explained, reproducible"] } },
     evaluation: { th: "การทดลองและการประเมินผล", en: "Evaluation",
       q: { th: "ผลการทดลองรองรับข้อสรุปไหม", en: "Do the results support the conclusions?" },
-      r: { th: ["ไม่มีการทดลอง หรือผลไม่สัมพันธ์กับข้อสรุป", "มีการทดลองแต่ข้อมูลน้อย หรือไม่มี baseline", "ทดลองครบ มีตัวเปรียบเทียบ ตัวชี้วัดเหมาะสม"],
-           en: ["No experiments, or results do not match the conclusions", "Some experiments, but little data or no baseline", "Complete experiments with baselines and suitable metrics"] } },
+      r: { th: ["ไม่มีการทดลอง หรือผลไม่สัมพันธ์กับข้อสรุป", "มีเพียงการสาธิตว่าระบบใช้งานได้ ไม่มีตัวเลขวัดผล", "มีการทดลอง แต่ข้อมูลน้อย หรือไม่มี baseline", "มีการทดลองและ baseline แต่ยังไม่ครบ", "ทดลองครบ มีตัวเปรียบเทียบ ตัวชี้วัดเหมาะสม"],
+           en: ["No experiments, or results do not match the conclusions", "Only a demo that the system works, no measured results", "Some experiments, but little data or no baseline", "Experiments and baseline, but not complete", "Complete experiments with baselines and suitable metrics"] } },
     related: { th: "งานวิจัยที่เกี่ยวข้อง", en: "Related Work",
       q: { th: "รู้จักงานเดิมและวางตำแหน่งงานตัวเองได้ไหม", en: "Does the paper know prior work and position itself?" },
-      r: { th: ["แทบไม่มีการอ้างอิง", "อ้างอิงพอ แต่ไล่รายชื่อโดยไม่เปรียบเทียบ", "ครอบคลุม และอธิบายได้ชัดว่าต่างจากงานเดิมอย่างไร"],
-           en: ["Almost no references", "Enough references, but listed without comparison", "Thorough, and clearly explains how it differs from prior work"] } },
+      r: { th: ["แทบไม่มีการอ้างอิง", "อ้างอิงน้อยกว่าที่กำหนด (ต่ำกว่า 3 เรื่อง) หรือแหล่งอ้างอิงไม่น่าเชื่อถือหรือไม่เกี่ยวข้อง", "อ้างอิงพอ แต่ไล่รายชื่อโดยไม่เปรียบเทียบ", "อ้างอิงพอและมีการเปรียบเทียบบ้าง แต่ยังไม่ชี้ชัดว่างานตัวเองต่างจากงานเดิมอย่างไร", "ครอบคลุม และอธิบายได้ชัดว่าต่างจากงานเดิมอย่างไร"],
+           en: ["Almost no references", "Fewer references than required (under 3), or unreliable or unrelated sources", "Enough references, but listed without comparison", "Enough references with some comparison, but unclear how the work differs", "Thorough, and clearly explains how it differs from prior work"] } },
     clarity: { th: "ความชัดเจนในการนำเสนอ", en: "Clarity / Presentation",
       q: { th: "อ่านเข้าใจไหม ทำตาม template ไหม", en: "Is it easy to read, and does it follow the template?" },
-      r: { th: ["อ่านไม่รู้เรื่อง ผิดรูปแบบ", "เข้าใจได้ แต่ต้องปรับภาษา รูป หรือโครงสร้าง", "เขียนดี รูปและตารางชัด ถูก template"],
-           en: ["Hard to follow, wrong format", "Understandable, but language, figures or structure need work", "Well written, clear figures and tables, follows the template"] } },
+      r: { th: ["อ่านไม่รู้เรื่อง ผิดรูปแบบ", "อ่านยาก ต้องอ่านซ้ำหลายรอบ และผิด template หลายจุด", "เข้าใจได้ แต่ต้องปรับภาษา รูป หรือโครงสร้าง", "อ่านง่าย เหลือปัญหาเล็กน้อย เช่น คำผิด หรือรูปเล็กจนอ่านยาก", "เขียนดี รูปและตารางชัด ถูก template"],
+           en: ["Hard to follow, wrong format", "Hard to read, needs several passes, many template errors", "Understandable, but language, figures or structure need work", "Easy to read, small issues left such as typos or tiny figures", "Well written, clear figures and tables, follows the template"] } },
     significance: { th: "ความสำคัญ / ประโยชน์", en: "Significance",
       q: { th: "ผลงานมีคุณค่าต่อใครบ้าง", en: "Who benefits from this work?" },
-      r: { th: ["แทบไม่มีผลต่อใคร", "มีประโยชน์ในวงแคบ", "มีประโยชน์ชัด ต่อยอดได้"],
-           en: ["Little value to anyone", "Useful to a small group", "Clearly useful and can be built on"] } }
+      r: { th: ["แทบไม่มีผลต่อใคร", "ประโยชน์ไม่ชัด บทความไม่ได้บอกว่าใครจะได้ประโยชน์", "มีประโยชน์ในวงแคบ", "มีประโยชน์ชัดต่อกลุ่มเป้าหมาย แต่ยังต่อยอดได้จำกัด", "มีประโยชน์ชัด ต่อยอดได้"],
+           en: ["Little value to anyone", "Unclear benefit, the paper does not say who benefits", "Useful to a small group", "Clearly useful to its target group, but limited room to build on", "Clearly useful and can be built on"] } }
   };
   const REVIEWERS = [
     { id: "r1", name: "ผู้รีวิว ก (ตัวอย่าง)", email: "reviewer.a@example.com" },

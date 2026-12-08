@@ -50,8 +50,8 @@
     return `
     <fieldset class="r-field rv-score" aria-describedby="rv-${k}-hint rv-score-${k}-error">
       <legend>${e(S.label(S.CRITERIA, k))}${S.lang === "th" ? ` (${e(c.en)})` : ""} ${req}</legend>
-      <span class="r-hint" id="rv-${k}-hint">${e(c.q[S.lang])}<br>1 = ${e(r[0])}<br>3 = ${e(r[1])}<br>5 = ${e(r[2])}</span>
-      <div class="rv-scale">${[1, 2, 3, 4, 5].map((n) => `<label><input type="radio" name="score-${k}" value="${n}" required> ${n}</label>`).join("")}</div>
+      <span class="r-hint" id="rv-${k}-hint">${e(c.q[S.lang])}</span>
+      <div class="rv-scale">${r.map((text, i) => `<label><input type="radio" name="score-${k}" value="${i + 1}" required> <span><b>${i + 1}</b> – ${e(text)}</span></label>`).join("")}</div>
       <span class="r-error" id="rv-score-${k}-error"></span>
     </fieldset>`;
   };
@@ -78,9 +78,8 @@
         <h3 class="rv-sub">${U("คะแนนรายเกณฑ์ (1–5)", "Scores by criterion (1–5)")}</h3>
         ${Object.keys(S.CRITERIA).map(scoreField).join("")}
         ${TEXTS.slice(1).map((t) => textField(t)).join("")}
-        <fieldset class="r-field rv-decision" aria-describedby="rv-proposal rv-decision-error">
+        <fieldset class="r-field rv-decision" aria-describedby="rv-decision-error">
           <legend>${U("ผลการพิจารณา", "Decision")} <span class="req" aria-hidden="true">*</span></legend>
-          <p class="r-hint" id="rv-proposal">${U("หมายเหตุ: ตัวเลือกผลการพิจารณานี้เป็นข้อเสนอ รอทีมยืนยัน", "Note: this list of decisions is a proposal waiting for team confirmation.")}</p>
           ${Object.keys(S.DECISION).map((k) => `<label><input type="radio" name="decision" value="${k}" required> ${e(S.label(S.DECISION, k))}</label>`).join("")}
           <span class="r-error" id="rv-decision-error"></span>
         </fieldset>
