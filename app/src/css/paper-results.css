@@ -1,0 +1,11 @@
+.pr-list { display: grid; gap: 12px; margin-bottom: 24px; }
+.pr-item { border: 1px solid var(--line); border-radius: var(--radius-sm); background: #fff; }
+.pr-item summary { min-height: 44px; padding: 10px 14px; cursor: pointer; overflow-wrap: anywhere; }
+.pr-item summary b { color: var(--deep); }
+.pr-body { display: grid; gap: 14px; padding: 0 14px 14px; }
+.pr-text { white-space: pre-wrap; overflow-wrap: anywhere; min-width: 0; }
+.pr-check { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
+.pr-check input { width: 20px; height: 20px; flex-shrink: 0; accent-color: var(--primary); }
+#pr-result { margin-top: 24px; }
+/* stay in the accessibility tree while empty, so the first message is announced */
+#pr-msg:empty { display: block; padding: 0; }

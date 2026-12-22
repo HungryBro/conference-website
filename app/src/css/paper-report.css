@@ -1,0 +1,15 @@
+.pr-counts { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0; }
+.pr-counts li { background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 4px 14px; font-size: 14px; }
+.pr-counts strong { color: var(--deep); margin-left: 4px; }
+.pr-controls { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
+.pr-controls .r-field { flex: 1 1 220px; }
+.pr-table { min-width: 860px; }
+.pr-table tbody th { white-space: nowrap; background: none; color: var(--deep); }
+.review-app > * { min-width: 0; } /* lets .table-wrap scroll instead of widening the page */
+
+@media print {
+  .site-header, .site-footer, .pr-controls, .crumbs, .skip-link { display: none !important; }
+  .table-wrap { overflow: visible; }
+  .pr-table { min-width: 0; font-size: 12px; }
+  .r-badge { white-space: normal; }
+}

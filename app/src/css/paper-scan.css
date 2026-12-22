@@ -1,0 +1,18 @@
+/* paper-scan page only */
+#review-app { grid-template-columns: minmax(0, 1fr); }
+.ps-filter { max-width: 320px; }
+/* a live region must stay rendered while empty, or the first message may not be announced */
+#ps-msg:empty { display: block; padding: 0; }
+.ps-table { min-width: 760px; }
+.ps-table .ps-title { min-width: 220px; }
+.ps-open { white-space: nowrap; padding-inline: 14px; }
+#ps-panel { display: grid; gap: 18px; border-top: 2px solid var(--line); padding-top: 24px; overflow-wrap: anywhere; }
+#ps-panel[hidden] { display: none; }
+.ps-info { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 20px; margin: 0; }
+.ps-info dt { font-weight: 600; color: var(--deep); }
+.ps-info dd { margin: 0; white-space: pre-line; }
+.ps-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 28px; align-items: start; }
+@media (max-width: 520px) {
+  .ps-info { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .ps-info dd { margin-bottom: 10px; }
+}
