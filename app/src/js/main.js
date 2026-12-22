@@ -99,6 +99,15 @@
   /* Sign-in menu (top right): <details> opens by itself; close it on an outside click, Escape, or when focus leaves */
   var login = doc.querySelector(".login-menu");
   if (login) {
+    // ล็อกอินค้างอยู่: เปลี่ยนป้ายเป็น "เข้าสู่ระบบแล้ว" และติ๊กบทบาทที่ล็อกอินไว้
+    var en = doc.documentElement.lang === "en", signed = false;
+    [["cpe_admin_token", "admin/"], ["cpe_reviewer_token", "reviewer/"]].forEach(function (x) {
+      var has = false; try { has = !!localStorage.getItem(x[0]); } catch (e) {}
+      var a = has && login.querySelector('a[href*="' + x[1] + '"] small');
+      if (a) { a.textContent = en ? "✓ Signed in · open" : "✓ เข้าสู่ระบบอยู่ · กดเพื่อเปิด"; signed = true; }
+    });
+    var lbl = signed && [].slice.call(login.querySelector("summary").childNodes).filter(function (n) { return n.nodeType === 3 && n.textContent.trim(); })[0];
+    if (lbl) lbl.textContent = en ? "Signed in" : "เข้าสู่ระบบแล้ว";
     doc.addEventListener("click", function (e) { if (!login.contains(e.target)) login.open = false; }, true);
     login.addEventListener("focusout", function (e) { if (e.relatedTarget && !login.contains(e.relatedTarget)) login.open = false; });
     login.addEventListener("keydown", function (e) {

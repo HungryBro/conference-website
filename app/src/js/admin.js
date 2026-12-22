@@ -699,6 +699,6 @@
 
   /* ---------- boot ---------- */
   if (!cfg.API_URL) { showLogin("ยังไม่ได้ตั้งค่า API_URL ในไฟล์ app/src/js/config.js (ดู backend/SETUP.md)"); return; }
-  showLogin("");
-  if (localStorage.getItem(TOKEN_KEY)) start();
+  if (!localStorage.getItem(TOKEN_KEY)) showLogin("");
+  else { $("login").hidden = true; start(); } // ล็อกอินค้างอยู่: ไม่โชว์ฟอร์ม ระหว่างตรวจ token
 })();
