@@ -374,7 +374,6 @@ function home() {
     <p class="alt-name" lang="th">${esc(C.name.th)}</p>
     <div class="acr">${t(C.acronym)}</div>
     <div class="flourish" aria-hidden="true"><span></span></div>
-    <p class="theme">${U("ธีม", "Theme")}: ${t(C.theme)}</p>
     <div class="meta">
       <span>${icon("calendar", 18)}${t(C.date)} · ${t(C.dateNote)}</span>
       <span>${icon("pin", 18)}${t(C.venue)} · ${t(C.venueNote)}</span>
@@ -506,7 +505,7 @@ const pages = {
       { id: "objective", title: U("เป้าหมาย", "Objective"), html: `<p>${U("ให้นักศึกษาเห็นภาพรวมของการจัดงานประชุมวิชาการ และได้ลองทำหน้าที่ผู้จัดงานจริง ตั้งแต่เปิดรับบทความจนถึงวันนำเสนอ", "Help students see the whole picture of running an academic conference and take on the organizer role themselves, from the call for papers to presentation day.")}</p>
         <ul class="steps" style="margin-top:16px">${join(U(["เขียนบทความของตัวเอง", "พิจารณาบทความของเพื่อน", "ร่วมตัดสินผล", "จัดงาน", "นำเสนองาน"], ["Write your own paper", "Review other papers", "Take part in decisions", "Organize the event", "Present your research"]), (x) => `<li>${x}</li>`)}</ul>` },
       { id: "identity", title: U("อัตลักษณ์ของงาน", "Conference Identity"), lead: U("ช่องสีจางคือส่วนที่ทีมยังต้องตัดสินใจ", "Faded fields are still to be decided by the team."), html: kv([
-        [U("ชื่องาน (ไทย)", "Name (Thai)"), t(C.name.th)], [U("ชื่องาน (อังกฤษ)", "Name (English)"), t(C.name.en)], [U("ชื่อย่อ", "Acronym"), t(C.acronym)], [U("ธีม", "Theme"), t(C.theme)],
+        [U("ชื่องาน (ไทย)", "Name (Thai)"), t(C.name.th)], [U("ชื่องาน (อังกฤษ)", "Name (English)"), t(C.name.en)], [U("ชื่อย่อ", "Acronym"), t(C.acronym)],
         [U("ขอบเขต", "Scope"), `${U(`${D.topics.length} กลุ่มหัวข้อ`, `${D.topics.length} tracks`)} · <a href="${href("cfp")}">${U("ดูรายละเอียด", "Details")}</a>`], [U("กลุ่มเป้าหมาย", "Audience"), t(C.audience)],
         [U("วันและสถานที่", "Date & venue"), `${t(C.date)} · ${t(C.venue)}`], [U("อัตลักษณ์ภาพ", "Visual identity"), U("สีฟ้าและเหลือง", "Blue and yellow")]]) },
       { id: "workflow", title: U("ขั้นตอนของงาน", "Conference Workflow"), html: `<ol class="steps">${join(D.workflow, (w) => `<li>${esc(L(w))}</li>`)}</ol>` },
@@ -540,8 +539,7 @@ const pages = {
   cfp: () => {
     const C = D.conference;
     return subpage(U("เชิญส่งบทความวิจัยด้านวิศวกรรมคอมพิวเตอร์ ประกาศฉบับนี้เป็นร่างแรกและจะอัปเดตในสัปดาห์ที่ 3", "We invite research papers in computer engineering. This is a first draft and will be updated in week 3."), [
-      { id: "theme", title: U("ธีมของงาน", "Theme"), html: `<p style="font-size:20px;font-weight:600;color:var(--navy)">${t(C.theme)}</p>` },
-      { id: "scope", title: U("ขอบเขตหัวข้อ", "Scope"), lead: U("ธีมบอกทิศทางกว้าง ๆ ส่วนขอบเขตบอกว่าบทความแบบไหนเข้าข่าย", "The theme sets the direction; the scope says which papers belong."), html: topicCards() },
+      { id: "scope", title: U("ขอบเขตหัวข้อ", "Scope"), html: topicCards() },
       { id: "fit", title: U("บทความแบบไหนเข้าข่าย", "What Fits"), html: note(U(`ต้องมีส่วนที่เป็นงานด้านเทคนิค เช่น ออกแบบ พัฒนา หรือทดลองระบบ ส่วนงานวิเคราะห์ธุรกิจที่ไม่มีการพัฒนาทางเทคนิค <span class="ph">[คณะกรรมการวิชาการกำลังพิจารณา]</span>`, `Papers need a technical part, such as designing, building or testing a system. Business analysis with no technical work: <span class="ph">[under discussion by the program committee]</span>`)) },
       { id: "dates", title: U("กำหนดการสำคัญ", "Important Dates"), html: dateRows() },
       { id: "types", title: U("รูปแบบการนำเสนอ", "Presentation Formats"), html: `<div class="grid-2">
@@ -650,7 +648,7 @@ const gate = ({ title, hint, settings = false, signUp = null }) => `
     <form class="r-form" id="rs-login">
       <div class="r-field"><label for="rs-email">${U("อีเมล", "Email")}</label><input type="email" id="rs-email" name="email" autocomplete="username" required></div>
       <div class="r-field"><label for="rs-password">${U("รหัสผ่าน", "Password")}</label><input type="password" id="rs-password" name="password" autocomplete="current-password" required></div>
-      <div class="r-actions"><button type="submit" class="r-btn">${U("เข้าสู่ระบบ", "Sign in")}</button></div>
+      <div class="r-actions"><button type="submit" class="r-btn">${U("เข้าสู่ระบบ", "Sign in")}</button><a class="r-btn secondary" href="${ROOT()}/index.html">${U("← กลับหน้าแรก", "← Back to home")}</a></div>
     </form>
     <div class="g-wrap"><span class="r-hint">${U("หรือ", "or")}</span><div id="rs-google"></div></div>
     ${signUp ? signUp.link : ""}
@@ -658,7 +656,7 @@ const gate = ({ title, hint, settings = false, signUp = null }) => `
     ${signUp ? signUp.html : ""}
   </section>
   <div class="r-session" id="rs-session" hidden><span id="rs-who"></span>
-    <span class="r-actions">${settings ? `<a class="r-btn secondary" href="${ROOT()}/admin/index.html">${U("หลังบ้านแอดมิน", "Admin settings")}</a>` : ""}<button type="button" class="r-btn secondary" id="rs-logout">${U("ออกจากระบบ", "Sign out")}</button></span></div>`;
+    <span class="r-actions">${settings ? `<a class="r-btn secondary" href="${ROOT()}/admin/index.html">${U("หลังบ้านแอดมิน", "Admin settings")}</a>` : ""}<a class="r-btn secondary" href="${ROOT()}/index.html">${U("กลับหน้าแรก", "Home")}</a><button type="button" class="r-btn secondary" id="rs-logout">${U("ออกจากระบบ", "Sign out")}</button></span></div>`;
 function reviewAssets() {
   const css = fs.existsSync(path.join(SRC, "css", CUR + ".css")) ? `<link rel="stylesheet" href="${asset("css/" + CUR + ".css")}">` : "";
   const js = fs.existsSync(path.join(SRC, "js", CUR + ".js")) ? `<script src="${asset("js/" + CUR + ".js")}" defer></script>` : "";
@@ -693,6 +691,7 @@ function adminPage() {
 </head>
 <body class="admin">
 <header class="admin-bar"><div class="container admin-bar-in">
+  <a href="../index.html" class="admin-home">← กลับหน้าเว็บไซต์</a>
   <strong>หลังบ้านแอดมิน · ${esc(plain(D.conference.acronym))}</strong>
   <span id="who" class="admin-who" hidden><span id="who-email"></span> <button type="button" id="logout" class="btn-link">ออกจากระบบ</button></span>
 </div></header>
@@ -839,7 +838,7 @@ function privacyPage() {
 <link rel="stylesheet" href="../css/admin.css">
 </head>
 <body class="admin">
-<header class="admin-bar"><div class="container admin-bar-in"><strong>${acr}</strong></div></header>
+<header class="admin-bar"><div class="container admin-bar-in"><a href="../index.html" class="admin-home">← กลับหน้าเว็บไซต์</a><strong>${acr}</strong></div></header>
 <main class="container admin-main">
   <p><a href="../index.html">← กลับหน้าเว็บไซต์</a></p>
   <article class="card privacy">

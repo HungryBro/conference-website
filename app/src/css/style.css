@@ -172,7 +172,6 @@ a:hover > .circle-btn { background: var(--primary-dark); transform: translateX(3
 .flourish::after { transform: scaleX(-1); }
 
 .flourish span { width: 10px; height: 10px; background: currentColor; transform: rotate(45deg); }
-.hero .theme { font-size: 19px; color: #E7EDF5; }
 .hero .meta { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 28px; margin-top: 18px; font-size: 16px; color: #E7EDF5; }
 .hero .meta span { display: inline-flex; align-items: center; gap: 6px; }
 .hero .meta svg { color: var(--yellow); }

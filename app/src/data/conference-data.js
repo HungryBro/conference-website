@@ -36,7 +36,6 @@ const CONFERENCE_DATA = {
     acronym: "ICC-CDTI 2026",
     // ชื่อภาษาไทยแปลจากชื่ออังกฤษไว้ก่อน (ที่ประชุม 12/11/2026 ยังไม่ได้ตั้งชื่อไทย)
     name: { th: "การประชุมวิชาการด้านคอมพิวเตอร์ภายใน CDTI ครั้งที่ 1", en: "The 1st Internal Computing CDTI Mini-Conference" },
-    theme: { th: "เทคโนโลยีนวัตกรรม", en: "Innovation Technology" },
     date: TBA,
     dateNote: { th: "สัปดาห์ที่ 9 ของภาคเรียน", en: "Week 9 of the semester" },
     venue: TBA,
@@ -65,16 +64,12 @@ const CONFERENCE_DATA = {
     { week: 9, title: { th: "วันจัดงาน", en: "Conference day" }, date: TBA, key: true }
   ],
 
-  // ประเภทโปรเจกต์ 6 กลุ่ม (ตกลงในที่ประชุม 12/11/2026) — คำอธิบายเป็นร่าง แก้ได้
+  // ขอบเขตหัวข้อ 4 กลุ่ม (ปรับ 22/12/2026) (ตกลงในที่ประชุม 12/11/2026) — คำอธิบายเป็นร่าง แก้ได้
   topics: [
-    { icon: "layers", name: { th: "ระบบ", en: "System" },
-      desc: { th: "ระบบสารสนเทศ แอปพลิเคชัน และสถาปัตยกรรมซอฟต์แวร์", en: "Information systems, applications and software architecture" } },
     { icon: "cpu", name: { th: "ปัญญาประดิษฐ์", en: "Artificial Intelligence (AI)" },
       desc: { th: "ระบบอัจฉริยะ การประมวลผลภาษาและภาพ", en: "Intelligent systems, language and image processing" } },
-    { icon: "database", name: { th: "ฐานข้อมูล", en: "Database" },
-      desc: { th: "การออกแบบฐานข้อมูล การจัดการและวิเคราะห์ข้อมูล", en: "Database design, data management and analytics" } },
-    { icon: "trend", name: { th: "การเรียนรู้ของเครื่อง", en: "Machine Learning (ML)" },
-      desc: { th: "โมเดลการเรียนรู้ของเครื่องสำหรับการพยากรณ์และการจำแนก", en: "Machine learning models for prediction and classification" } },
+    { icon: "database", name: { th: "การเรียนรู้ของเครื่องและโครงสร้างพื้นฐานข้อมูล", en: "ML / Data Infrastructure" },
+      desc: { th: "โมเดลการเรียนรู้ของเครื่อง ระบบจัดเก็บ ประมวลผล และวิเคราะห์ข้อมูล", en: "Machine learning models and systems to store, process and analyse data" } },
     { icon: "chip", name: { th: "อินเทอร์เน็ตของสรรพสิ่ง", en: "Internet of Things (IoT)" },
       desc: { th: "อุปกรณ์เชื่อมต่อ เซนเซอร์ และระบบสมองกลฝังตัว", en: "Connected devices, sensors and embedded systems" } },
     { icon: "shield", name: { th: "ความมั่นคงปลอดภัย", en: "Security" },
