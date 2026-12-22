@@ -128,7 +128,7 @@
   if (window.CPE_ONCHANGE) window.CPE_ONCHANGE(go);
 
   /* ---------- โหมดแก้ไข (เฉพาะแอดมินที่ล็อกอินและกดเข้าโหมดแก้ไขจากหน้าแอดมิน) ---------- */
-  var token = ""; try { token = sessionStorage.getItem("cpe_admin_token") || ""; } catch (e) {}
+  var token = ""; try { token = localStorage.getItem("cpe_admin_token") || ""; } catch (e) {}
   var editing = false; try { editing = sessionStorage.getItem("cpe_edit") === "1"; } catch (e) {}
   if (token && editing && base) {
     var s = doc.createElement("script");

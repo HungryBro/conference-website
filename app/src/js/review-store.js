@@ -100,7 +100,7 @@
     admin: { key: "cpe_admin_token", init: "init", login: "login", google: "googleLogin", logout: "logout" },
     reviewer: { key: "cpe_reviewer_token", init: "rvInit", login: "rvLogin", google: "rvGoogleLogin", logout: "rvLogout" }
   };
-  const token = (role) => sessionStorage.getItem(ROLES[role].key) || "";
+  const token = (role) => localStorage.getItem(ROLES[role].key) || "";
   const onExpired = {}; // role → function, set by gate()
 
   async function send(url, options) {
@@ -216,12 +216,12 @@
     const say = (text, isError) => { msg.textContent = text || ""; msg.classList.toggle("error", !!isError); };
     const show = (signedIn) => { box.hidden = signedIn; app.hidden = bar.hidden = !signedIn; };
     const enter = (r) => {
-      if (r.token) sessionStorage.setItem(R.key, r.token);
+      if (r.token) localStorage.setItem(R.key, r.token);
       if (role === "admin") merge(r);
       $("rs-who").textContent = r.name ? `${r.name} · ${r.email}` : r.email;
       say(""); show(true); onData(r);
     };
-    const leave = (text, isError) => { sessionStorage.removeItem(R.key); show(false); say(text, isError); };
+    const leave = (text, isError) => { localStorage.removeItem(R.key); show(false); say(text, isError); };
     const login = async (action, body) => {
       say(U("กำลังเข้าสู่ระบบ…", "Signing in…"));
       try { enter(await post(action, body)); } catch (e) { say(e.message, true); }
