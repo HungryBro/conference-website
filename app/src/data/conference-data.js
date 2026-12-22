@@ -36,9 +36,10 @@ const CONFERENCE_DATA = {
     acronym: "ICC-CDTI 2026",
     // ชื่อภาษาไทยแปลจากชื่ออังกฤษไว้ก่อน (ที่ประชุม 12/11/2026 ยังไม่ได้ตั้งชื่อไทย)
     name: { th: "การประชุมวิชาการด้านคอมพิวเตอร์ภายใน CDTI ครั้งที่ 1", en: "The 1st Internal Computing CDTI Mini-Conference" },
-    date: TBA,
-    dateNote: { th: "สัปดาห์ที่ 9 ของภาคเรียน", en: "Week 9 of the semester" },
-    venue: TBA,
+    // วัน เวลา ห้อง จากบอร์ด Jira VEN (VEN-1, VEN-3)
+    date: { th: "22 มกราคม 2570", en: "22 January 2027" },
+    dateNote: { th: "09:00–12:00 น.", en: "09:00–12:00" },
+    venue: { th: "ห้อง 15309 และ 15312", en: "Rooms 15309 and 15312" },
     venueNote: { th: "สถาบันเทคโนโลยีจิตรลดา", en: "Chitralada Technology Institute" },
     format: { th: "บรรยาย + โปสเตอร์", en: "Oral + Poster" },
     audience: { th: "[กลุ่มเป้าหมาย เช่น นักศึกษา อาจารย์ และผู้สนใจด้านวิศวกรรมคอมพิวเตอร์]",
@@ -61,7 +62,7 @@ const CONFERENCE_DATA = {
     { week: 6, title: { th: "ปิดรับบทความ", en: "Submission deadline" }, date: TBA, key: true },
     { week: 7, title: { th: "แจ้งผลการพิจารณา", en: "Notification of acceptance" }, date: TBA },
     { week: 8, title: { th: "ส่งบทความฉบับสมบูรณ์", en: "Camera-ready due" }, date: TBA },
-    { week: 9, title: { th: "วันจัดงาน", en: "Conference day" }, date: TBA, key: true }
+    { week: 9, title: { th: "วันจัดงาน", en: "Conference day" }, date: { th: "22 มกราคม 2570", en: "22 January 2027" }, key: true }
   ],
 
   // ขอบเขตหัวข้อ 3 กลุ่ม (ปรับ 22/12/2026) (ตกลงในที่ประชุม 12/11/2026) — คำอธิบายเป็นร่าง แก้ได้
@@ -80,24 +81,27 @@ const CONFERENCE_DATA = {
     { name: { th: "[ชื่อวิทยากร]", en: "[Speaker name]" }, affiliation: { th: "[หน่วยงาน]", en: "[Affiliation]" }, talk: { th: "[หัวข้อบรรยาย]", en: "[Talk title]" } }
   ],
 
-  // กำหนดการวันงาน — แท็บละช่วง (type: break / talk / oral / poster)
+  // กำหนดการวันงาน จาก Jira VEN-1 — แท็บละห้อง (type: break / talk / oral / poster)
   program: [
     {
-      tab: { th: "ช่วงเช้า", en: "Morning" },
+      tab: { th: "ห้องหลัก 15309", en: "Main room 15309" },
       items: [
-        { time: "--:--", type: "break", title: { th: "ลงทะเบียน", en: "Registration" } },
-        { time: "--:--", type: "talk", title: { th: "พิธีเปิด", en: "Opening" } },
-        { time: "--:--", type: "talk", title: { th: "บรรยายพิเศษ", en: "Keynote" }, note: { th: "[หัวข้อบรรยาย]", en: "[Talk title]" } },
-        { time: "--:--", type: "oral", title: { th: "นำเสนอแบบบรรยาย ช่วงที่ 1", en: "Oral session 1" }, note: { th: "บทความ 2 เรื่อง", en: "2 papers" } }
+        { time: "09:00–09:30", type: "talk", title: { th: "เปิดงาน", en: "Opening" } },
+        { time: "09:30–09:50", type: "oral", title: { th: "นำเสนอบทความที่ 1", en: "Paper 1" }, note: { th: "[ชื่อบทความ]", en: "[Paper title]" } },
+        { time: "09:50–10:10", type: "oral", title: { th: "นำเสนอบทความที่ 2", en: "Paper 2" }, note: { th: "[ชื่อบทความ]", en: "[Paper title]" } },
+        { time: "10:10–10:40", type: "break", title: { th: "พักเบรก", en: "Break" }, note: { th: "น้ำดื่มและอาหารว่าง · กิจกรรมสติกเกอร์โหวต", en: "Drinks and snacks · Sticker voting" } },
+        { time: "10:40–11:00", type: "oral", title: { th: "นำเสนอบทความที่ 3", en: "Paper 3" }, note: { th: "[ชื่อบทความ]", en: "[Paper title]" } },
+        { time: "11:00–11:20", type: "oral", title: { th: "นำเสนอบทความที่ 4", en: "Paper 4" }, note: { th: "[ชื่อบทความ]", en: "[Paper title]" } },
+        { time: "11:20–11:40", type: "talk", title: { th: "ปิดงาน", en: "Closing" } }
       ]
     },
     {
-      tab: { th: "ช่วงบ่าย", en: "Afternoon" },
+      tab: { th: "ห้องเสริม 15312", en: "Second room 15312" },
       items: [
-        { time: "--:--", type: "break", title: { th: "พักรับประทานอาหารกลางวัน", en: "Lunch" } },
-        { time: "--:--", type: "oral", title: { th: "นำเสนอแบบบรรยาย ช่วงที่ 2", en: "Oral session 2" }, note: { th: "บทความ 2 เรื่อง", en: "2 papers" } },
-        { time: "--:--", type: "poster", title: { th: "นำเสนอแบบโปสเตอร์", en: "Poster session" }, note: { th: "บทความ 10 เรื่อง", en: "10 papers" } },
-        { time: "--:--", type: "talk", title: { th: "พิธีปิด", en: "Closing" } }
+        { time: "09:00–09:30", type: "talk", title: { th: "เปิดงาน", en: "Opening" } },
+        { time: "09:30–09:50", type: "oral", title: { th: "นำเสนอบทความที่ 1", en: "Paper 1" }, note: { th: "[ชื่อบทความ]", en: "[Paper title]" } },
+        { time: "09:50–10:10", type: "oral", title: { th: "นำเสนอบทความที่ 2", en: "Paper 2" }, note: { th: "[ชื่อบทความ]", en: "[Paper title]" } },
+        { time: "10:10–10:40", type: "break", title: { th: "พักเบรก", en: "Break" }, note: { th: "น้ำดื่มและอาหารว่าง · กิจกรรมสติกเกอร์โหวต", en: "Drinks and snacks · Sticker voting" } }
       ]
     }
   ],
@@ -167,7 +171,8 @@ const CONFERENCE_DATA = {
 
   registration: {
     fee: TBA,
-    note: { th: "[รายละเอียดการลงทะเบียน]", en: "[Registration details]" },
+    // จาก Jira VEN-4 (ลงทะเบียนแบบกระดาษหน้าห้อง) และ VEN-1 (60 คน)
+    note: { th: "ลงชื่อแบบกระดาษที่จุดลงทะเบียนหน้าห้องจัดงาน เปิดก่อน 09:00 น. รับผู้เข้าร่วม 60 คน", en: "Sign in on paper at the registration desk outside the room. It opens before 09:00. There are 60 seats." },
     types: [
       { name: { th: "ผู้นำเสนอบทความ", en: "Author / presenter" }, detail: { th: "ลงทะเบียนพร้อมส่งบทความ", en: "Register when you submit your paper" } },
       { name: { th: "ผู้เข้าร่วมทั่วไป", en: "Attendee" }, detail: TBA }
@@ -175,8 +180,16 @@ const CONFERENCE_DATA = {
   },
 
   venue: {
-    name: TBA,
-    address: { th: "สถาบันเทคโนโลยีจิตรลดา [ห้อง / อาคาร]", en: "Chitralada Technology Institute [room / building]" }
+    // ห้องจาก Jira VEN-3 — ยังไม่มีชื่ออาคาร
+    name: { th: "ห้องหลัก 15309 · ห้องเสริม 15312", en: "Main room 15309 · Second room 15312" },
+    address: { th: "สถาบันเทคโนโลยีจิตรลดา [อาคาร]", en: "Chitralada Technology Institute [building]" },
+    // ข้อมูลวันงาน จาก Jira VEN-1, VEN-2, VEN-5, VEN-6
+    dayInfo: [
+      { th: "รับผู้เข้าร่วม 60 คน", en: "60 seats" },
+      { th: "มีน้ำดื่มและอาหารว่างช่วงพักเบรก 10:10–10:40 น.", en: "Drinks and snacks in the 10:10–10:40 break" },
+      { th: "ช่วงพักมีกิจกรรมสติกเกอร์โหวต", en: "Sticker voting during the break" },
+      { th: "มีการถ่ายภาพและวิดีโอตลอดงาน", en: "The event will be photographed and filmed" }
+    ]
   },
 
   // รูปประกอบ (อยู่ใน src/img) — ภาพจริงจากเว็บสถาบันเทคโนโลยีจิตรลดา (cdti.ac.th)
