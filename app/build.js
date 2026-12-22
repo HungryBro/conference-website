@@ -141,6 +141,8 @@ const ICON = {
   globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>'
 };
 const icon = (name, size, sw) => I(ICON[name] || ICON.info, size, sw);
+// number of talks in the program (Jira VEN-1)
+const ORAL = D.program.reduce((n, p) => n + p.items.filter((it) => it.type === "oral").length, 0);
 const TAG = { oral: { th: "บรรยาย", en: "Oral" }, poster: { th: "โปสเตอร์", en: "Poster" }, talk: { th: "พิธีการ", en: "Plenary" }, break: { th: "พัก", en: "Break" } };
 
 /* ---------- navigation ---------- */
@@ -335,12 +337,6 @@ const teamCard = (tm) => `
     <ul class="people">${peopleRows(tm)}</ul>
   </article>`;
 
-const speakerCards = () => `<div class="stack">${join(D.keynotes, (k) => `
-  <article class="card speaker reveal">
-    <div class="avatar">${icon("user", 38)}</div>
-    <div><div class="label">${U("วิทยากรรับเชิญ", "Keynote speaker")}</div><h3>${t(k.name)}</h3><p>${t(k.affiliation)}</p><p>${t(k.talk)}</p></div>
-  </article>`)}</div>`;
-
 const note = (html) => `<div class="note">${icon("info", 18)}<div>${html}</div></div>`;
 const kv = (rows) => `<div class="kv table-wrap">${join(rows, ([k, v]) => `<div>${k}</div><div>${v}</div>`)}</div>`;
 const contactList = () => `<ul class="info-list">
@@ -362,8 +358,8 @@ function home() {
   ];
   const paths = [
     ["submission", "research", "file", U("ส่งบทความ", "Submit a Paper"), U("เทมเพลตและขั้นตอนการส่ง", "Templates and how to submit")],
-    ["cfp", "poster", "presentation", U("นำเสนอผลงาน", "Present Your Work"), U("บรรยาย 4 เรื่อง · โปสเตอร์ 10 เรื่อง", "4 oral · 10 poster presentations")],
-    ["program", "panel", "mic", U("กำหนดการวันงาน", "Conference Program"), U("วิทยากรและช่วงการนำเสนอ", "Keynotes and sessions")]
+    ["cfp", "poster", "presentation", U("นำเสนอผลงาน", "Present Your Work"), U(`บรรยาย ${ORAL} เรื่อง`, `${ORAL} oral presentations`)],
+    ["program", "panel", "mic", U("กำหนดการวันงาน", "Conference Program"), U("ช่วงการนำเสนอแยกตามห้อง", "Sessions by room")]
   ];
   return layout(`
 <section class="hero" id="top">
@@ -399,7 +395,6 @@ function home() {
     <li><a href="#news">${U("ประกาศและกำหนดการสำคัญ", "News & Important Dates")}</a></li>
     <li><a href="#authors">${U("สำหรับผู้เขียน", "For Authors")}</a></li>
     <li><a href="#topics">${U("หัวข้อ", "Topics")}</a></li>
-    <li><a href="#keynotes">${U("วิทยากร", "Keynotes")}</a></li>
     <li><a href="#program">${U("กำหนดการวันงาน", "Program")}</a></li>
     <li><a href="#committee">${U("ทีมผู้จัดงาน", "Committee")}</a></li>
     <li><a href="#venue">${U("สถานที่และติดต่อ", "Venue & Contact")}</a></li>
@@ -415,7 +410,7 @@ function home() {
         <div class="feature-body">
           <span class="tag">${U("ประกาศ", "News")}</span>
           <h3>${U("ประกาศรับบทความ", "Call for Papers:")} ${t(C.acronym)}</h3>
-          <p>${U(`เปิดรับบทความด้านวิศวกรรมคอมพิวเตอร์ใน ${D.topics.length} กลุ่มหัวข้อ นำเสนอแบบบรรยาย 4 เรื่อง และโปสเตอร์ 10 เรื่อง`, `We invite computer engineering papers in ${D.topics.length} topic tracks: 4 oral and 10 poster presentations.`)}</p>
+          <p>${U(`เปิดรับบทความด้านวิศวกรรมคอมพิวเตอร์ใน ${D.topics.length} กลุ่มหัวข้อ นำเสนอแบบบรรยาย ${ORAL} เรื่อง`, `We invite computer engineering papers in ${D.topics.length} topic tracks for ${ORAL} oral presentations.`)}</p>
           <div class="date">${U("สัปดาห์ที่", "Week")} 3 · ${t(D.dates[0].date)}</div>
         </div>
       </a>
@@ -447,19 +442,9 @@ function home() {
   </div>
 </section>
 
-<section class="section white" id="keynotes">
-  <div class="container">
-    ${sectionTitle(U("วิทยากรรับเชิญ", "Keynote Speakers"), "", "program")}
-    <div class="media-split">
-      ${img("panel", { cls: "reveal" })}
-      ${speakerCards()}
-    </div>
-  </div>
-</section>
-
 <section class="section" id="program">
   <div class="container">
-    ${sectionTitle(U("กำหนดการวันงาน", "Conference Program"), U("เวลาจะยืนยันหลังประชุมคณะกรรมการวิชาการในสัปดาห์ที่ 7", "Times will be confirmed after the program committee meets in week 7."), "program")}
+    ${sectionTitle(U("กำหนดการวันงาน", "Conference Program"), U("22 มกราคม 2570 เวลา 09:00–12:00 น. แยกตามห้อง", "22 January 2027, 09:00–12:00, by room."), "program")}
     <div class="reveal">${programTabs("home")}</div>
   </div>
 </section>
@@ -542,9 +527,7 @@ const pages = {
       { id: "scope", title: U("ขอบเขตหัวข้อ", "Scope"), html: topicCards() },
       { id: "fit", title: U("บทความแบบไหนเข้าข่าย", "What Fits"), html: note(U(`ต้องมีส่วนที่เป็นงานด้านเทคนิค เช่น ออกแบบ พัฒนา หรือทดลองระบบ ส่วนงานวิเคราะห์ธุรกิจที่ไม่มีการพัฒนาทางเทคนิค <span class="ph">[คณะกรรมการวิชาการกำลังพิจารณา]</span>`, `Papers need a technical part, such as designing, building or testing a system. Business analysis with no technical work: <span class="ph">[under discussion by the program committee]</span>`)) },
       { id: "dates", title: U("กำหนดการสำคัญ", "Important Dates"), html: dateRows() },
-      { id: "types", title: U("รูปแบบการนำเสนอ", "Presentation Formats"), html: `<div class="grid-2">
-        <div class="card"><span class="tag oral">${L(TAG.oral)}</span><h3 style="margin-top:12px">${U("นำเสนอแบบบรรยาย 4 บทความ", "4 oral presentations")}</h3><p style="color:var(--muted)">${U("เวลานำเสนอ", "Talk length")} ${t({ th: "รอประกาศ", en: "TBA" })}</p></div>
-        <div class="card"><span class="tag poster">${L(TAG.poster)}</span><h3 style="margin-top:12px">${U("นำเสนอแบบโปสเตอร์ 10 บทความ", "10 poster presentations")}</h3><p style="color:var(--muted)">${U("ขนาดโปสเตอร์", "Poster size")} ${t({ th: "รอประกาศ", en: "TBA" })}</p></div></div>` },
+      { id: "types", title: U("รูปแบบการนำเสนอ", "Presentation Formats"), html: `<div class="card"><span class="tag oral">${L(TAG.oral)}</span><h3 style="margin-top:12px">${U(`นำเสนอแบบบรรยาย ${ORAL} บทความ`, `${ORAL} oral presentations`)}</h3><p style="color:var(--muted)">${U("เวลานำเสนอ 20 นาที", "20-minute talks")}</p></div>` },
       { bare: true, html: `<a class="btn btn-cdti" href="${href("submission")}">${U("วิธีส่งบทความ", "How to Submit")} ${icon("arrow", 20, 2.2)}</a>` }
     ]);
   },

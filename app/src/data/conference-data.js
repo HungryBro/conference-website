@@ -41,7 +41,7 @@ const CONFERENCE_DATA = {
     dateNote: { th: "09:00–12:00 น.", en: "09:00–12:00" },
     venue: { th: "ห้อง 15309 และ 15312", en: "Rooms 15309 and 15312" },
     venueNote: { th: "สถาบันเทคโนโลยีจิตรลดา", en: "Chitralada Technology Institute" },
-    format: { th: "บรรยาย + โปสเตอร์", en: "Oral + Poster" },
+    format: { th: "นำเสนอแบบบรรยาย", en: "Oral presentations" },
     audience: { th: "[กลุ่มเป้าหมาย เช่น นักศึกษา อาจารย์ และผู้สนใจด้านวิศวกรรมคอมพิวเตอร์]",
                 en: "[Target audience, e.g. students, faculty and anyone interested in computer engineering]" },
     status: { th: "กำลังเตรียมงาน", en: "In preparation" }
@@ -50,8 +50,7 @@ const CONFERENCE_DATA = {
   stats: [
     { value: "14", label: { th: "ผู้เขียน", en: "Authors" } },
     { value: "14", label: { th: "บทความ", en: "Papers" } },
-    { value: "4", label: { th: "นำเสนอแบบบรรยาย", en: "Oral presentations" } },
-    { value: "10", label: { th: "นำเสนอแบบโปสเตอร์", en: "Poster presentations" } },
+    { value: "6", label: { th: "นำเสนอแบบบรรยาย", en: "Oral presentations" } },
     { value: "9", label: { th: "สัปดาห์เตรียมงาน", en: "Weeks of preparation" } }
   ],
 
@@ -73,12 +72,6 @@ const CONFERENCE_DATA = {
       desc: { th: "ระบบจัดเก็บและประมวลผลข้อมูล คลาวด์ เครือข่าย และอุปกรณ์ IoT", en: "Data storage and processing, cloud, networks and IoT devices" } },
     { icon: "cpu", name: { th: "การเรียนรู้ของเครื่องและปัญญาประดิษฐ์", en: "ML / AI" },
       desc: { th: "โมเดลการเรียนรู้ของเครื่อง ระบบอัจฉริยะ การประมวลผลภาษาและภาพ", en: "Machine learning models, intelligent systems, language and image processing" } }
-  ],
-
-  // วิทยากร — เติมเมื่อได้ชื่อ
-  keynotes: [
-    { name: { th: "[ชื่อวิทยากร]", en: "[Speaker name]" }, affiliation: { th: "[หน่วยงาน]", en: "[Affiliation]" }, talk: { th: "[หัวข้อบรรยาย]", en: "[Talk title]" } },
-    { name: { th: "[ชื่อวิทยากร]", en: "[Speaker name]" }, affiliation: { th: "[หน่วยงาน]", en: "[Affiliation]" }, talk: { th: "[หัวข้อบรรยาย]", en: "[Talk title]" } }
   ],
 
   // กำหนดการวันงาน จาก Jira VEN-1 — แท็บละห้อง (type: break / talk / oral / poster)
