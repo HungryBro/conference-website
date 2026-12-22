@@ -54,8 +54,22 @@ const PAGES = {
   program: { slug: "program", th: "กำหนดการ", en: "Program", img: "panel" },
   registration: { slug: "registration", th: "ลงทะเบียน", en: "Registration", img: "hero" },
   venue: { slug: "venue", th: "สถานที่จัดงาน", en: "Venue", nav: { th: "สถานที่", en: "Venue" }, img: "hero" },
-  contact: { slug: "contact", th: "ติดต่อเรา", en: "Contact", img: "research" }
+  contact: { slug: "contact", th: "ติดต่อเรา", en: "Contact", img: "research" },
+  // Paper review system (NEW-02..NEW-08). Body of each page lives in src/review/<key>.js
+  "paper-submit": { slug: "paper-submit", th: "ส่งบทความ", en: "Submit a Paper", img: "research", review: true,
+    desc: { th: "กรอกข้อมูลและอัปโหลดไฟล์", en: "Fill in details and upload" } },
+  "paper-scan": { slug: "paper-scan", th: "สแกนบทความ", en: "Paper Screening", img: "panel", review: true,
+    desc: { th: "ตรวจเร็วหรือตีกลับ", en: "Screen or return" } },
+  reviewer: { slug: "reviewer", th: "หน้าผู้รีวิว", en: "Reviewer", img: "research", review: true,
+    desc: { th: "ให้ผลและคอมเมนต์พร้อมลงชื่อ", en: "Decision and signed comments" } },
+  "paper-results": { slug: "paper-results", th: "ส่งผลการพิจารณา", en: "Review Results", img: "panel", review: true,
+    desc: { th: "ตรวจผลแล้วส่งกลับผู้เขียน", en: "Check and send results" } },
+  "camera-ready": { slug: "camera-ready", th: "ส่งฉบับสมบูรณ์", en: "Camera-Ready", img: "poster", review: true,
+    desc: { th: "อัปโหลด PDF หรือ Word", en: "Upload PDF or Word" } },
+  "paper-report": { slug: "paper-report", th: "รายงานบทความ", en: "Paper Report", img: "hero", review: true,
+    desc: { th: "กรองตามหมวดและ Export CSV", en: "Filter by track, export CSV" } }
 };
+const REVIEW_KEYS = Object.keys(PAGES).filter((k) => PAGES[k].review);
 const pageName = (k) => (LANG === "en" ? PAGES[k].en : PAGES[k].th);
 
 // relative path from the current page back to dist/
@@ -96,7 +110,6 @@ const img = (key, { cls = "", lazy = true, decorative = false, priority = false 
 const I = (d, size = 20, sw = 1.8) =>
   `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ICON = {
-  check: '<path d="M5 12.5l4.5 4.5L19 7"/>',
   calendar: '<rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M16 2.5v4M8 2.5v4M3 10h18"/>',
   pin: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>',
   mic: '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4"/>',
@@ -152,10 +165,11 @@ function navHtml() {
       ${langSwitch()}
     </div>
     <ul class="nav-main">
-      <li><a class="nav-cta" href="${href("submission")}">${icon("pencil", 17)}${U("ส่งบทความ", "Submit Paper")}</a></li>
+      <li><a class="nav-cta" href="${href("paper-submit")}">${icon("pencil", 17)}${U("ส่งบทความ", "Submit Paper")}</a></li>
       ${link("home")}
       ${drop(U("เกี่ยวกับงาน", "About"), ["about", "committee", "archive"], "about")}
       ${drop(U("บทความ", "Papers"), ["cfp", "submission"], "papers")}
+      ${drop(U("ระบบพิจารณา", "Review System"), REVIEW_KEYS, "review")}
       ${link("program")}
       ${link("registration")}
       ${link("venue")}
@@ -197,7 +211,13 @@ function layout(body) {
     <a class="ticker" href="${href("cfp")}#dates"><b>${U("ประกาศ", "News")}:</b> ${esc(ticker)} · ${U("ดูกำหนดการทั้งหมด", "See All Dates")} →</a>
     <span class="code">${K.code}</span>
     <a href="${K.instituteUrl}" target="_blank" rel="noopener">cdti.ac.th ↗</a>
-    <a class="admin-link" href="${ROOT()}/admin/index.html" rel="nofollow">${U("แอดมิน", "Admin")}</a>
+    <details class="login-menu">
+      <summary>${icon("user", 14)}${U("เข้าสู่ระบบ", "Sign in")}${icon("chevron", 13)}</summary>
+      <div class="login-list">
+        <a href="${ROOT()}/admin/index.html" rel="nofollow"><strong>${U("ผู้จัดงาน (Admin)", "Organizer (Admin)")}</strong><small>${U("จัดการบทความ กำหนดเวลา และเว็บไซต์", "Papers, dates and website settings")}</small></a>
+        <a href="${href("reviewer")}"><strong>${U("ผู้รีวิว", "Reviewer")}</strong><small>${U("เข้าสู่ระบบ หรือสมัครเป็นผู้รีวิว", "Sign in or sign up as a reviewer")}</small></a>
+      </div>
+    </details>
   </div>
 </div>
 
@@ -241,7 +261,7 @@ ${body}
     </div>
     <div class="footer-bottom">
       <span>© ${K.year} ${K.code} ${esc(L(K.name))} · ${K.instituteShort}</span>
-      <span>${U("ภาพจากสถาบันเทคโนโลยีจิตรลดา (cdti.ac.th)", "Photos from Chitralada Technology Institute (cdti.ac.th)")} · <a href="${href("contact")}#credits">${U("ที่มาของภาพ", "Photo credits")}</a></span>
+      <span>${U("ภาพจากสถาบันเทคโนโลยีจิตรลดา (cdti.ac.th)", "Photos from Chitralada Technology Institute (cdti.ac.th)")} · <a href="${href("contact")}#credits">${U("ที่มาของภาพ", "Photo credits")}</a> · <a href="${ROOT()}/privacy/index.html">${U("นโยบายความเป็นส่วนตัว", "Privacy")}</a></span>
     </div>
   </div>
 </footer>
@@ -249,9 +269,8 @@ ${body}
 <button class="to-top" type="button" aria-label="${U("กลับขึ้นด้านบน", "Back to top")}">${icon("up", 22)}</button>
 <script src="${asset("js/config.js")}" defer></script>
 <script src="${asset("js/live.js")}" defer></script>
-<script src="${asset("js/content.js")}" defer></script>${CUR === "submission" ? `
-<script src="${asset("js/submit.js")}" defer></script>` : ""}
-<script src="${asset("js/main.js")}" defer></script>
+<script src="${asset("js/content.js")}" defer></script>
+<script src="${asset("js/main.js")}" defer></script>${PAGES[CUR].review ? reviewAssets() : CUR === "registration" ? `<link rel="stylesheet" href="${asset("css/review.css")}"><script src="${asset("js/review-store.js")}" defer></script><script src="${asset("js/registration.js")}" defer></script>` : ""}
 </body>
 </html>
 `;
@@ -274,53 +293,15 @@ const pageHero = (intro) => `
     </div>
   </section>`;
 
+// week → date setting in the backend; js/live.js fills every [data-date]
+const DATE_KEY = { 4: "opens", 6: "deadline", 7: "notify", 8: "camera", 9: "conf" };
 // CDTI-style list rows with circle arrow buttons
-const DATE_KEY = { 4: "opens", 6: "deadline", 7: "notify", 8: "camera", 9: "conf" }; // week → ตัวตั้งค่าในหลังบ้าน
 const dateRows = () => `<ul class="rows">${join(D.dates, (d) => `
   <li class="${d.key ? "key" : ""}"><a href="${href("cfp")}">
     <div class="row-num"><small>${U("สัปดาห์", "Week")}</small><b>${d.week}</b></div>
     <div class="row-text"><strong>${t(d.title)}</strong><span${DATE_KEY[d.week] ? ` data-date="${DATE_KEY[d.week]}"` : ""}>${t(d.date)}</span></div>
     <span class="circle-btn">${icon("arrow", 20, 2.2)}</span>
   </a></li>`)}</ul>`;
-
-
-const submitForm = () => `
-  <div class="note" id="submit-status" role="status" aria-live="polite">${esc(L(D.submission.systemNote))}</div>
-  <div id="submit-done" class="card done" hidden role="status" aria-live="polite" tabindex="-1">
-    <div class="done-head"><span class="done-icon" aria-hidden="true">${icon("check", 26, 2.4)}</span><h3>${U("ส่งบทความสำเร็จ", "Success")}</h3></div>
-    <div class="kv">
-      <div>${U("รหัสบทความ", "Paper ID")}</div><div><strong id="done-id" class="done-id"></strong></div>
-      <div>${U("ชื่อบทความ", "Title")}</div><div id="done-title"></div>
-      <div>${U("ส่งเมื่อ", "Submitted")}</div><div id="done-time"></div>
-      <div>${U("สถานะ", "Status")}</div><div><span class="status-pill s-submitted">${U("สำเร็จ (Success)", "Success")}</span></div>
-      <div>${U("อีเมลยืนยัน", "Confirmation email")}</div><div id="done-mail"></div>
-    </div>
-    <p class="muted">${U("เก็บรหัสบทความไว้ ใช้ตรวจสอบสถานะได้ที่ช่อง \"ตรวจสอบสถานะบทความ\" ด้านล่างตลอดเวลา", "Keep your Paper ID. You can check the status any time in the \"Check paper status\" box below.")}</p>
-    <button type="button" id="done-again" class="btn btn-outline small">${U("ส่งบทความอีกชิ้น", "Submit another paper")}</button>
-  </div>
-  <form id="submit-form" class="form" hidden novalidate>
-    <label>${U("ชื่อบทความ", "Paper title")} *<input name="title" required maxlength="300"></label>
-    <label>${U("ผู้เขียน (คั่นด้วยจุลภาค)", "Authors (comma separated)")} *<input name="authors" required maxlength="500"></label>
-    <div class="form-row">
-      <label>${U("อีเมลผู้ติดต่อ", "Contact email")} *<input name="email" type="email" required maxlength="200" autocomplete="email"></label>
-      <label>${U("สังกัด", "Affiliation")}<input name="affiliation" maxlength="300"></label>
-    </div>
-    <label>${U("รูปแบบการนำเสนอที่ต้องการ", "Preferred presentation")}
-      <select name="type"><option value="any">${U("ไม่ระบุ", "No preference")}</option><option value="oral">${L(TAG.oral)}</option><option value="poster">${L(TAG.poster)}</option></select></label>
-    <label>${U("บทคัดย่อ (ไม่บังคับ)", "Abstract (optional)")}<textarea name="abstract" rows="5" maxlength="4000"></textarea></label>
-    <label>${U("ไฟล์บทความ (PDF ไม่เกิน 10 MB)", "Paper file (PDF, max 10 MB)")} *<input name="file" type="file" accept="application/pdf,.pdf" required></label>
-    <input name="hp" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp">
-    <div class="form-actions"><button class="btn btn-cdti" type="submit">${U("ส่งบทความ", "Submit")}</button><span id="submit-msg" class="form-msg" role="status" aria-live="polite"></span></div>
-  </form>
-  <div id="status-box" class="card status-box" hidden>
-    <h3>${U("ตรวจสอบสถานะบทความ", "Check paper status")}</h3>
-    <form id="status-form" class="form form-inline3" novalidate>
-      <label>${U("รหัสบทความ", "Paper ID")}<input name="id" required placeholder="P-001" maxlength="12" autocomplete="off"></label>
-      <label>${U("อีเมลที่ใช้ส่ง", "Email used to submit")}<input name="email" type="email" required maxlength="200" autocomplete="email"></label>
-      <button class="btn btn-cdti" type="submit">${U("ตรวจสอบ", "Check")}</button>
-    </form>
-    <div id="status-result" role="status" aria-live="polite"></div>
-  </div>`;
 
 const topicCards = () => `<div class="grid-3">${join(D.topics, (tp, i) => `
   <article class="card card-hover topic reveal">
@@ -389,7 +370,8 @@ function home() {
   ${img("hero", { cls: "hero-img", lazy: false, decorative: true, priority: true })}
   <div class="container">
     <span class="status"><span class="status-dot" aria-hidden="true"></span>${t(C.status)}</span>
-    <h1>${t(C.name)}</h1>
+    <h1 lang="en">${esc(C.name.en)}</h1>
+    <p class="alt-name" lang="th">${esc(C.name.th)}</p>
     <div class="acr">${t(C.acronym)}</div>
     <div class="flourish" aria-hidden="true"><span></span></div>
     <p class="theme">${U("ธีม", "Theme")}: ${t(C.theme)}</p>
@@ -399,7 +381,7 @@ function home() {
       <span>${icon("mic", 18)}${t(C.format)}</span>
     </div>
     <div class="btn-row">
-      <a class="btn btn-cdti" href="${href("submission")}">${U("ส่งบทความ", "Submit Paper")} ${icon("arrow", 20, 2.2)}</a>
+      <a class="btn btn-cdti" href="${href("paper-submit")}">${U("ส่งบทความ", "Submit Paper")} ${icon("arrow", 20, 2.2)}</a>
       <a class="btn btn-outline-light" href="${href("cfp")}">${pageName("cfp")}</a>
     </div>
   </div>
@@ -572,10 +554,20 @@ const pages = {
   submission: () => {
     const S = D.submission;
     return subpage(U("รูปแบบบทความ เทมเพลต และช่องทางส่งบทความ", "Paper format, templates and where to submit."), [
-      { id: "system", title: U("ส่งบทความ", "Submit a Paper"), html: submitForm() },
-      { id: "format", title: U("รูปแบบบทความ", "Paper Format"), html: kv([[U("ความยาว", "Length"), t(S.length)], [U("ภาษา", "Language"), t(S.language)], [U("การพิจารณา", "Review"), t(S.review)], [U("ไฟล์ที่ส่ง", "File type"), "PDF"]]) },
-      { id: "templates", title: U("เทมเพลต", "Templates"), html: `<div class="grid-2">${join(S.templates, (tp) => `<div class="card speaker"><div class="icon-tile">${icon("file", 24)}</div><div style="flex:1"><h3 style="font-size:18px">${esc(L(tp.label))}</h3><p class="tpl-slot"${tp.key ? ` data-template="${tp.key}"` : ""}>${tp.file ? `<a href="${esc(tp.file)}">${U("ดาวน์โหลด", "Download")}</a>` : `<span class="ph">${U("เร็ว ๆ นี้", "Coming Soon")}</span>`}</p></div></div>`)}</div>` },
-      { id: "steps", title: U("ขั้นตอน", "Steps"), html: `<ol class="steps">${join(U(["เขียนบทความตามเทมเพลต", "ส่งผ่านระบบ", "รอผลการพิจารณา", "แก้ไขตามความเห็น", "ส่งฉบับสมบูรณ์"], ["Write using the template", "Submit online", "Wait for reviews", "Revise", "Send the camera-ready version"]), (x) => `<li>${x}</li>`)}</ol>` }
+      { id: "system", title: U("ระบบส่งและพิจารณาบทความ", "Submission & Review System"), html: `${note(esc(L(S.systemNote)))}<p style="margin-top:16px"><a class="btn btn-cdti" href="${href("paper-submit")}">${U("ไปที่ระบบส่งบทความ", "Go to Submission System")}</a></p>
+        <p style="margin-top:12px"><a href="${href("paper-results")}#author">${U("ตรวจสอบสถานะบทความ", "Check paper status")}</a> · <a href="${href("camera-ready")}">${U("ส่งฉบับสมบูรณ์", "Send the camera-ready version")}</a></p>` },
+      { id: "format", title: U("รูปแบบบทความ", "Paper Format"), html: kv([[U("ความยาว", "Length"), t(S.length)], [U("ภาษา", "Language"), t(S.language)], [U("การพิจารณา", "Review"), t(S.review)], [U("ไฟล์ที่ส่ง", "File type"), U("ส่งครั้งแรก: PDF · ฉบับสมบูรณ์: PDF หรือ Word", "First submission: PDF · Camera-ready: PDF or Word")]]) },
+      { id: "templates", title: U("เทมเพลต", "Templates"), html: `<div class="grid-2">${join(S.templates, (tp) => `<div class="card speaker"><div class="icon-tile">${icon("file", 24)}</div><div style="flex:1"><h3 style="font-size:18px">${esc(L(tp.label))}</h3><p data-template="${tp.key}">${tp.file ? `<a href="${esc(tp.file)}">${U("ดาวน์โหลด", "Download")}</a>` : `<span class="ph">${U("เร็ว ๆ นี้", "Coming Soon")}</span>`}</p></div></div>`)}</div>` },
+      { id: "timeline", title: U("ระยะเวลาพิจารณาบทความ", "Review Timeline"), lead: U("ตัวอย่างเบื้องต้น รอทีมยืนยัน", "Draft example, waiting for team confirmation"), html: `<div class="table-wrap"><table>
+        <thead><tr><th>${U("ขั้นตอน", "Step")}</th><th>${U("ผู้รับผิดชอบ", "Who")}</th><th>${U("ระยะเวลา", "Time")}</th></tr></thead>
+        <tbody>${join(D.reviewTimeline, (r) => `<tr><td><a href="${href(r.page)}">${esc(L(r.step))}</a></td><td>${esc(L(r.who))}</td><td>${esc(L(r.time))}</td></tr>`)}</tbody>
+      </table></div>` },
+      { id: "steps", title: U("ขั้นตอน", "Steps"), html: `<ol class="steps">${join([
+        [U("เขียนบทความตามเทมเพลต", "Write using the template"), "#templates"],
+        [U("ส่งผ่านระบบ", "Submit online"), href("paper-submit")],
+        [U("รอผลการพิจารณา", "Wait for reviews"), href("paper-results") + "#author"],
+        [U("แก้ไขตามความเห็น", "Revise"), ""],
+        [U("ส่งฉบับสมบูรณ์", "Send the camera-ready version"), href("camera-ready")]], ([x, h]) => `<li>${h ? `<a href="${h}">${x}</a>` : x}</li>`)}</ol>` }
     ]);
   },
 
@@ -592,7 +584,8 @@ const pages = {
     const R = D.registration;
     return subpage(U("ข้อมูลการลงทะเบียนเข้าร่วมงาน", "How to register for the conference."), [
       { id: "types", title: U("ประเภทผู้เข้าร่วม", "Participant Types"), html: `<div class="table-wrap"><table><thead><tr><th>${U("ประเภท", "Type")}</th><th>${U("รายละเอียด", "Details")}</th><th>${U("ค่าลงทะเบียน", "Fee")}</th></tr></thead><tbody>${join(R.types, (r) => `<tr><td><strong>${esc(L(r.name))}</strong></td><td>${t(r.detail)}</td><td>${t(R.fee)}</td></tr>`)}</tbody></table></div>` },
-      { id: "how", title: U("วิธีลงทะเบียน", "How to Register"), html: note(t(R.note)) }
+      { id: "how", title: U("วิธีลงทะเบียน", "How to Register"), html: note(t(R.note)) },
+      { id: "form", title: U("แบบฟอร์มลงทะเบียน", "Registration Form"), html: registrationForm(R) }
     ]);
   },
 
@@ -615,6 +608,72 @@ const pages = {
   ])
 };
 
+// hidden field that people never fill in: the backend ignores a form when it has a value
+const HONEYPOT = '<input class="hp" name="hp" tabindex="-1" autocomplete="off" aria-hidden="true">';
+
+/* ---------- registration form (BL-03) ---------- */
+// Browser logic: src/js/registration.js (saved in the Registrations sheet). data-name = value stored in the sheet
+const registrationForm = (R) => `
+  <p id="rg-msg" class="r-msg" role="status" aria-live="polite" tabindex="-1"></p>
+  <form id="rg-form" class="r-form" novalidate>
+    <p class="r-hint">${U("ช่องที่มี * ต้องกรอก", "Fields marked * are required")}</p>
+    <div class="r-field"><label for="rg-name">${U("ชื่อ-นามสกุล", "Full name")} <span class="req" aria-hidden="true">*</span></label>
+      <input id="rg-name" name="name" type="text" maxlength="150" autocomplete="name" required aria-describedby="rg-name-err"><p class="r-error" id="rg-name-err"></p></div>
+    <div class="r-field"><label for="rg-email">${U("อีเมล", "Email")} <span class="req" aria-hidden="true">*</span></label>
+      <input id="rg-email" name="email" type="email" autocomplete="email" required aria-describedby="rg-email-err"><p class="r-error" id="rg-email-err"></p></div>
+    <div class="r-field"><label for="rg-org">${U("สังกัด / สถาบัน", "Affiliation")} <span class="req" aria-hidden="true">*</span></label>
+      <input id="rg-org" name="org" type="text" maxlength="300" autocomplete="organization" required aria-describedby="rg-org-err"><p class="r-error" id="rg-org-err"></p></div>
+    <fieldset class="r-field"><legend>${U("ประเภทผู้เข้าร่วม", "Participant type")} <span class="req" aria-hidden="true">*</span></legend>
+      ${join(R.types, (r, i) => `<label class="rg-choice"><input type="radio" name="type" value="${i}" data-name="${esc(r.name.th)}" aria-describedby="rg-type-err"> ${esc(L(r.name))}</label>`)}
+      <p class="r-error" id="rg-type-err"></p></fieldset>
+    <div class="r-field" id="rg-paper-field" hidden><label for="rg-paper">${U("รหัสบทความ (ถ้ามี)", "Paper code (if any)")}</label>
+      <input id="rg-paper" name="paper" type="text" maxlength="20" placeholder="P-001"></div>
+    <div class="r-field"><label for="rg-note">${U("หมายเหตุ เช่น อาหารที่แพ้", "Notes, e.g. food allergies")}</label>
+      <textarea id="rg-note" name="note" rows="3" maxlength="1000"></textarea></div>
+    ${HONEYPOT}
+    <div class="r-actions"><button class="r-btn" type="submit">${U("ลงทะเบียน", "Register")}</button></div>
+  </form>`;
+
+/* ---------- review system pages ---------- */
+// Each src/review/<key>.js exports (h) => ({ intro, html }). h gives the build helpers.
+// Its browser script is src/js/<key>.js and optional styles src/css/<key>.css, both loaded after review-store.js / review.css.
+const REVIEW_DIR = path.join(SRC, "review");
+// Sign-in box + session bar. Wired by ReviewStore.gate(); the page content goes in #rs-app and stays hidden until sign-in.
+// signUp = { link, html } adds a second view to the box: either #rs-signin or the sign-up shows, never both (see reviewer.js).
+const gate = ({ title, hint, settings = false, signUp = null }) => `
+  <noscript><p class="r-msg error">${U("หน้านี้ต้องเปิดใช้ JavaScript", "This page needs JavaScript.")}</p></noscript>
+  <p class="r-msg" id="rs-msg" role="status"></p>
+  <section class="r-gate" id="rs-gate" aria-labelledby="rs-gate-title" hidden>
+    <div class="r-view" id="rs-signin">
+    <h2 id="rs-gate-title" tabindex="-1">${title}</h2>
+    <p class="r-hint">${hint}</p>
+    <form class="r-form" id="rs-login">
+      <div class="r-field"><label for="rs-email">${U("อีเมล", "Email")}</label><input type="email" id="rs-email" name="email" autocomplete="username" required></div>
+      <div class="r-field"><label for="rs-password">${U("รหัสผ่าน", "Password")}</label><input type="password" id="rs-password" name="password" autocomplete="current-password" required></div>
+      <div class="r-actions"><button type="submit" class="r-btn">${U("เข้าสู่ระบบ", "Sign in")}</button></div>
+    </form>
+    <div class="g-wrap"><span class="r-hint">${U("หรือ", "or")}</span><div id="rs-google"></div></div>
+    ${signUp ? signUp.link : ""}
+    </div>
+    ${signUp ? signUp.html : ""}
+  </section>
+  <div class="r-session" id="rs-session" hidden><span id="rs-who"></span>
+    <span class="r-actions">${settings ? `<a class="r-btn secondary" href="${ROOT()}/admin/index.html">${U("หลังบ้านแอดมิน", "Admin settings")}</a>` : ""}<button type="button" class="r-btn secondary" id="rs-logout">${U("ออกจากระบบ", "Sign out")}</button></span></div>`;
+function reviewAssets() {
+  const css = fs.existsSync(path.join(SRC, "css", CUR + ".css")) ? `<link rel="stylesheet" href="${asset("css/" + CUR + ".css")}">` : "";
+  const js = fs.existsSync(path.join(SRC, "js", CUR + ".js")) ? `<script src="${asset("js/" + CUR + ".js")}" defer></script>` : "";
+  return `<link rel="stylesheet" href="${asset("css/review.css")}">${css}<script src="${asset("js/gsignin.js")}" defer></script><script src="${asset("js/review-store.js")}" defer></script>${js}`;
+}
+for (const key of REVIEW_KEYS) {
+  pages[key] = () => {
+    const file = path.join(REVIEW_DIR, key + ".js");
+    const h = { U, t, esc, L, D, icon, href, asset, join, note, kv, pageName, gate, HONEYPOT };
+    const { intro = "", html } = fs.existsSync(file)
+      ? (delete require.cache[file], require(file))(h)
+      : { html: note(U("หน้านี้กำลังพัฒนา", "This page is under construction.")) };
+    return subpage(intro, [{ id: "app", title: "", html: `<div class="review-app" id="review-app">${html}</div>` }], { wide: true });
+  };
+}
 
 /* ---------- หน้าแอดมิน (/admin/) ---------- */
 function adminPage() {
@@ -630,6 +689,7 @@ function adminPage() {
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Niramit:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="../css/admin.css">
 </head>
 <body class="admin">
 <header class="admin-bar"><div class="container admin-bar-in">
@@ -645,12 +705,15 @@ function adminPage() {
       <label>รหัสผ่าน<input type="password" name="password" required autocomplete="current-password"></label>
       <div class="form-actions"><button class="btn btn-cdti" type="submit">เข้าสู่ระบบ</button></div>
     </form>
+      <div class="g-wrap"><div class="g-or"><span>หรือ</span></div><div id="g-admin" class="g-btn"></div><p class="muted">ใช้บัญชี Google ที่มีอีเมลตรงกับรายชื่อแอดมิน</p></div>
     <p id="login-msg" class="form-msg err" role="alert"></p>
   </section>
   <section id="app" hidden>
     <div class="admin-tabs" role="tablist">
       <button role="tab" aria-selected="true" data-tab="subs">งานที่ส่ง</button>
       <button role="tab" aria-selected="false" data-tab="time">กำหนดเวลา</button>
+      <button role="tab" aria-selected="false" data-tab="reviewers">ผู้รีวิว <span id="rv-badge" class="badge" hidden></span></button>
+      <button role="tab" aria-selected="false" data-tab="report">รายงาน / ตารางเวลา</button>
       <button role="tab" aria-selected="false" data-tab="tpl">เทมเพลต</button>
       <button role="tab" aria-selected="false" data-tab="admins">แอดมิน</button>
       <button type="button" id="edit-site" class="btn btn-yellow small admin-edit-site">แก้ไขเว็บไซต์ →</button>
@@ -661,11 +724,13 @@ function adminPage() {
       <div class="admin-tools">
         <input id="q" type="search" placeholder="ค้นหาชื่อบทความ / ผู้เขียน / รหัส" aria-label="ค้นหา">
         <select id="f-status" aria-label="กรองสถานะ"><option value="">ทุกสถานะ</option></select>
+        <select id="f-cat" aria-label="กรองหมวด"><option value="">ทุกหมวด</option></select>
+        <select id="f-flow" aria-label="กรองขั้นตอน"><option value="">ทุกขั้นตอน</option><option value="screen">รอสแกน</option><option value="assign">รอส่งรีวิว</option><option value="waiting">รอผลรีวิว</option><option value="overdue">รีวิวเลยกำหนด</option><option value="decide">รีวิวครบ รอตัดสิน</option></select>
         <span id="count" class="muted"></span>
         <button type="button" id="reload" class="btn btn-outline small">โหลดใหม่</button>
         <button type="button" id="sync" class="btn btn-cdti small">ซิงค์จาก Drive</button>
       </div>
-      <div class="table-wrap"><table class="admin-table"><thead><tr><th>รหัส</th><th>บทความ</th><th>สถานะ</th><th>วันที่นำเสนอ</th><th>เวลา</th><th>ห้อง</th><th></th></tr></thead><tbody id="subs"></tbody></table></div>
+      <div class="table-wrap"><table class="admin-table"><thead><tr><th>รหัส</th><th>บทความ</th><th>หมวด</th><th>สถานะ</th><th>รีวิว</th><th>นำเสนอ (วัน / เวลา / ห้อง)</th><th></th></tr></thead><tbody id="subs"></tbody></table></div>
     </div>
 
     <div id="tab-time" class="card" hidden>
@@ -678,6 +743,7 @@ function adminPage() {
           <label>ปิดรับบทความ<input type="datetime-local" name="submission_deadline"></label>
         </div>
         <div class="form-row">
+          <label>กำหนดส่งผลรีวิว (ค่าเริ่มต้น)<input type="date" name="review_deadline"></label>
           <label>แจ้งผลการพิจารณา<input type="date" name="notification_date"></label>
           <label>ส่งฉบับสมบูรณ์<input type="date" name="camera_ready_date"></label>
           <label>วันจัดงาน<input type="date" name="conference_date"></label>
@@ -688,6 +754,36 @@ function adminPage() {
           <button class="btn btn-outline" type="button" id="close-now">ปิดรับตอนนี้</button>
         </div>
       </form>
+    </div>
+
+    <div id="tab-reviewers" class="card" hidden>
+      <h2>ผู้รีวิว</h2>
+      <p class="muted">ผู้รีวิวสมัครเองที่หน้า <a href="../reviewer/index.html" target="_blank" rel="noopener">หน้าผู้รีวิว</a> แล้วรออนุมัติที่นี่ อนุมัติแล้วจึงเข้าสู่ระบบและรับงานได้ (ระบบส่งอีเมลแจ้ง) ระงับแล้วเข้าใช้ไม่ได้ทันที</p>
+      <p id="rv-loading" class="muted" role="status" hidden>กำลังโหลดรายชื่อล่าสุด…</p>
+      <div class="table-wrap"><table class="admin-table"><thead><tr><th>ชื่อ / อีเมล</th><th>หมวดที่เชี่ยวชาญ</th><th>สถานะ</th><th>งาน</th><th></th></tr></thead><tbody id="reviewers"></tbody></table></div>
+    </div>
+
+    <div id="tab-report" class="card" hidden>
+      <h2>รายงานสำหรับจัดตารางเวลา</h2>
+      <p class="muted">จัดกลุ่มบทความตามหมวด รันรหัสนำเสนอ (เช่น AI-01) แล้ว Export เป็น CSV (เปิดใน Excel) หรือพิมพ์ กรอกวัน เวลา ห้อง ได้ที่แท็บ "งานที่ส่ง"</p>
+      <div class="admin-tools no-print">
+        <label class="chk"><input type="checkbox" id="rp-all"> รวมทุกสถานะ (ปกติแสดงเฉพาะที่รับแล้ว / ส่งฉบับสมบูรณ์แล้ว)</label>
+        <select id="rp-sort" aria-label="เรียงตาม"><option value="code">เรียงตามรหัส</option><option value="time">เรียงตามวันเวลานำเสนอ</option></select>
+      </div>
+      <div class="admin-tools no-print">
+        <button type="button" id="rp-codes" class="btn btn-cdti small">รันรหัสที่ยังไม่มี</button>
+        <button type="button" id="rp-renumber" class="btn btn-outline small">รันรหัสใหม่ทั้งหมด</button>
+        <button type="button" id="rp-csv" class="btn btn-outline small">Export CSV</button>
+        <button type="button" id="rp-print" class="btn btn-outline small">พิมพ์ / บันทึก PDF</button>
+      </div>
+      <div id="rp-summary" class="rp-summary"></div>
+      <div id="rp-body"></div>
+      <details class="no-print" style="margin-top:24px">
+        <summary>แก้รายการหมวด</summary>
+        <p class="muted">บรรทัดละหมวด รูปแบบ <code>รหัส|ชื่อไทย|English</code> รหัสเป็นอักษรอังกฤษ/ตัวเลข ไม่เกิน 8 ตัว ใช้เป็นคำนำหน้ารหัสนำเสนอ</p>
+        <form id="cat-form" class="form"><textarea name="text" rows="8" spellcheck="false"></textarea>
+          <div class="form-actions"><button class="btn btn-cdti" type="submit">บันทึกหมวด</button></div></form>
+      </details>
     </div>
 
     <div id="tab-tpl" class="card" hidden>
@@ -719,11 +815,61 @@ function adminPage() {
   </section>
 </main>
 <script src="../js/config.js"></script>
+<script src="../js/gsignin.js"></script>
 <script src="../js/admin.js" defer></script>
 </body>
 </html>
 `;
 }
+
+/* ---------- นโยบายความเป็นส่วนตัว (/privacy/) ใช้เป็นลิงก์บนหน้ายินยอมของ Google ---------- */
+function privacyPage() {
+  const acr = esc(plain(D.conference.acronym));
+  return `<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>นโยบายความเป็นส่วนตัว · ${acr}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Niramit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="../css/admin.css">
+</head>
+<body class="admin">
+<header class="admin-bar"><div class="container admin-bar-in"><strong>${acr}</strong></div></header>
+<main class="container admin-main">
+  <p><a href="../index.html">← กลับหน้าเว็บไซต์</a></p>
+  <article class="card privacy">
+    <h1>นโยบายความเป็นส่วนตัว</h1>
+    <p class="muted">เว็บไซต์งานประชุมวิชาการ ${acr} รายวิชา 300-1412 Seminar in CPE สถาบันเทคโนโลยีจิตรลดา</p>
+    <h2>ข้อมูลที่เก็บ</h2>
+    <ul>
+      <li><strong>ผู้ส่งบทความ:</strong> ชื่อบทความ ชื่อผู้เขียน อีเมล สังกัด บทคัดย่อ และไฟล์บทความ</li>
+      <li><strong>ผู้ลงทะเบียนเข้าร่วมงาน:</strong> ชื่อ อีเมล สังกัด ประเภทผู้เข้าร่วม รหัสบทความ และหมายเหตุ</li>
+      <li><strong>ผู้รีวิวและแอดมิน:</strong> ชื่อ อีเมล สังกัด หมวดที่เชี่ยวชาญ ผลและความเห็นการพิจารณา และรหัสผ่านแบบเข้ารหัสทางเดียว (ถ้าตั้งรหัสผ่าน)</li>
+      <li><strong>เมื่อเข้าสู่ระบบด้วย Google:</strong> ระบบรับเฉพาะอีเมลและชื่อจากบัญชี Google เพื่อยืนยันตัวตน ไม่เข้าถึงไฟล์ อีเมล หรือข้อมูลอื่นในบัญชี Google ของคุณ</li>
+    </ul>
+    <h2>การใช้ข้อมูล</h2>
+    <p>ใช้เพื่อรับและพิจารณาบทความ ติดต่อผู้ส่งและผู้รีวิว แจ้งผลการพิจารณา และจัดตารางการนำเสนอเท่านั้น ไม่ขาย ไม่เผยแพร่ และไม่ใช้เพื่อการโฆษณา</p>
+    <h2>การจัดเก็บและการเข้าถึง</h2>
+    <p>ข้อมูลเก็บใน Google Drive และ Google Sheets ของผู้จัดงาน เข้าถึงได้เฉพาะแอดมินของงาน ผู้รีวิวเห็นเฉพาะบทความที่ได้รับมอบหมายโดยไม่เห็นชื่อผู้เขียน ข้อมูลจะถูกลบเมื่อจบภาคการศึกษาหรือเมื่อคุณร้องขอ</p>
+    <h2>ติดต่อ / ขอลบข้อมูล</h2>
+    <p>ติดต่อผู้จัดงานได้ที่หน้า <a href="../contact/index.html">ติดต่อเรา</a></p>
+  </article>
+</main>
+</body>
+</html>
+`;
+}
+
+/* ---------- /review/ → /reviewer/ (ลิงก์ในอีเมลที่หลังบ้านส่งยังชี้มาที่ /review/) ---------- */
+const reviewRedirect = () => `<!DOCTYPE html>
+<html lang="th"><head><meta charset="UTF-8"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url=../reviewer/index.html"><title>หน้าผู้รีวิว</title></head>
+<body><p><a href="../reviewer/index.html">ไปที่หน้าผู้รีวิว / Go to the reviewer page</a></p></body></html>
+`;
 
 /* ---------- write ---------- */
 function copyDir(from, to) {
@@ -751,9 +897,11 @@ function build() {
       count++;
     }
   }
-  fs.mkdirSync(path.join(DIST, "admin"), { recursive: true });
-  fs.writeFileSync(path.join(DIST, "admin", "index.html"), adminPage());
-  count++;
+  for (const [slug, fn] of [["admin", adminPage], ["privacy", privacyPage], ["review", reviewRedirect]]) {
+    fs.mkdirSync(path.join(DIST, slug), { recursive: true });
+    fs.writeFileSync(path.join(DIST, slug, "index.html"), fn());
+    count++;
+  }
   console.log(`Built ${count} pages (ไทย + English) → dist`);
 }
 build();
