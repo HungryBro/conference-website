@@ -55,7 +55,7 @@
 
   /* ---------- login ---------- */
   function showLogin(msg) {
-    $("app").hidden = true; $("who").hidden = true; $("login").hidden = false;
+    $("boot").hidden = true; $("app").hidden = true; $("who").hidden = true; $("login").hidden = false;
     $("login-msg").textContent = msg || "";
   }
   function logout(msg) {
@@ -76,7 +76,7 @@
   // ข้อมูลทั้งหมดมาในคำขอเดียว (ตอนล็อกอิน หรือ init ตอนรีเฟรชหน้า) ไม่ต้องยิงขอแยกทีละส่วน
   function applyInit(r) {
     me = { email: r.email, role: r.role };
-    $("login").hidden = true; $("app").hidden = false; $("who").hidden = false;
+    $("boot").hidden = true; $("login").hidden = true; $("app").hidden = false; $("who").hidden = false;
     $("who-email").textContent = r.email + (r.role === "owner" ? " (เจ้าของ)" : "");
     document.querySelector('.admin-tabs button[data-tab="time"]').click(); // เข้าแล้วเปิดหน้ากำหนดเวลาก่อน
     reviewers = r.reviewers || []; reviews = r.reviews || []; setCategories(r.categories || []);
@@ -700,5 +700,5 @@
   /* ---------- boot ---------- */
   if (!cfg.API_URL) { showLogin("ยังไม่ได้ตั้งค่า API_URL ในไฟล์ app/src/js/config.js (ดู backend/SETUP.md)"); return; }
   if (!localStorage.getItem(TOKEN_KEY)) showLogin("");
-  else { $("login").hidden = true; start(); } // ล็อกอินค้างอยู่: ไม่โชว์ฟอร์ม ระหว่างตรวจ token
+  else { $("login").hidden = true; $("boot").hidden = false; start(); } // ล็อกอินค้างอยู่: ไม่โชว์ฟอร์ม ระหว่างตรวจ token
 })();
