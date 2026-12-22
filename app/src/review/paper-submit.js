@@ -1,5 +1,5 @@
 // NEW-02: paper submission form. Browser logic: src/js/paper-submit.js
-module.exports = ({ U, note }) => {
+module.exports = ({ U, HONEYPOT }) => {
   const req = '<span class="req" aria-hidden="true">*</span>';
   const field = (id, label, control, hint = "") => `
     <div class="r-field">
@@ -21,12 +21,12 @@ module.exports = ({ U, note }) => {
   return {
     intro: U("กรอกข้อมูลบทความและอัปโหลดไฟล์ PDF เพื่อส่งเข้าระบบพิจารณา", "Fill in your paper details and upload a PDF to send it for review."),
     html: `
-    ${note(U("ระบบทดลอง: ข้อมูลเป็นข้อมูลตัวอย่าง (mock) เก็บไว้ในเบราว์เซอร์นี้เท่านั้น จนกว่าจะมี API จริง ไฟล์ไม่ได้ถูกส่งออกไปไหน", "Prototype: this is mock data kept only in this browser until the real API exists. Your file is not sent anywhere."))}
+    <div class="r-msg" id="ps-window" role="status">${U("กำลังตรวจสอบกำหนดการรับบทความ…", "Checking the submission dates…")}</div>
     <div class="r-msg" id="ps-result" role="status" tabindex="-1"></div>
     <form class="r-form" id="ps-form" novalidate>
       <p class="r-hint">${U("ช่องที่มี * ต้องกรอก", "Fields marked * are required.")}</p>
-      ${field("ps-title", U("ชื่อบทความ", "Paper title"), (a) => `<input type="text" ${a}>`)}
-      ${field("ps-abstract", U("บทคัดย่อ", "Abstract"), (a) => `<textarea rows="6" ${a}></textarea>`)}
+      ${field("ps-title", U("ชื่อบทความ", "Paper title"), (a) => `<input type="text" maxlength="300" ${a}>`)}
+      ${field("ps-abstract", U("บทคัดย่อ", "Abstract"), (a) => `<textarea rows="6" maxlength="4000" ${a}></textarea>`)}
       ${field("ps-category", U("หมวดหมู่", "Category"), (a) => `<select ${a}><option value="">${U("— เลือกหมวดหมู่ —", "— Choose a category —")}</option></select>`)}
       <h2>${U("ผู้เขียน", "Authors")}</h2>
       <div class="r-form" id="ps-authors"></div>
@@ -34,6 +34,7 @@ module.exports = ({ U, note }) => {
       <div class="r-actions"><button type="button" class="r-btn secondary" id="ps-add">${U("+ เพิ่มผู้เขียน", "+ Add author")}</button></div>
       ${field("ps-contact", U("อีเมลติดต่อ", "Contact email"), (a) => `<input type="email" autocomplete="email" ${a}>`, U("ใช้ส่งผลการพิจารณา", "Review results are sent here."))}
       ${field("ps-file", U("ไฟล์บทความ", "Paper file"), (a) => `<input type="file" accept=".pdf,application/pdf" ${a}>`, U("เฉพาะไฟล์ .pdf ขนาดไม่เกิน 10 MB", ".pdf only, 10 MB maximum."))}
+      ${HONEYPOT}
       <div class="r-actions"><button type="submit" class="r-btn" disabled>${U("ส่งบทความ", "Submit paper")}</button></div>
     </form>`
   };

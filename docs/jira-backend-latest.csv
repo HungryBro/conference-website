@@ -1,0 +1,8 @@
+Issue ID,Parent,Issue Type,Summary,Description,Labels,Status
+B0,,Epic,[Backend] ระบบหลังบ้านบน Google Drive และการ deploy,"หลังบ้านของเว็บงานประชุมบน Google Apps Script เก็บข้อมูลใน Google Drive / Sheets",backend,In Progress
+B1,B0,Task,[BE-01] ระบบรับบทความและตรวจสถานะ เก็บใน Google Drive / Sheets,"ส่งบทความ PDF ไม่เกิน 10 MB บันทึกลง Drive และ Sheets อีเมลยืนยัน ตรวจสถานะด้วยรหัสบทความและอีเมล",backend,Done
+B2,B0,Task,[BE-02] หลังบ้านแอดมิน: ล็อกอิน จัดการงาน เวลาเปิดปิด แอดมิน เทมเพลต,"ล็อกอินด้วยอีเมลและรหัสผ่าน ดูและลบงาน ซิงค์ Drive กำหนดเวลาเปิดปิดรับ เพิ่มแอดมิน อัปโหลดเทมเพลต Word/LaTeX",backend,Done
+B3,B0,Task,[BE-03] แก้ข้อความและรูปบนเว็บผ่านหน้าแอดมิน,"บันทึกการแก้ลงชีต Content และแสดงทับบนเว็บ ทดสอบแล้วในเครื่อง รอทดสอบบนเว็บจริง",backend,In Review
+B4,B0,Task,[BE-04] เข้าสู่ระบบด้วย Google สำหรับแอดมินและผู้รีวิว,"OAuth client ตั้งค่าแล้ว (In production) หลังบ้านตรวจ ID token รอทดสอบล็อกอินด้วยบัญชีจริง",backend,In Review
+B5,B0,Task,[BE-05] API ลงทะเบียนเข้าร่วมงาน บันทึกลงชีตและส่งอีเมลยืนยัน,"ต่อฟอร์มลงทะเบียนเข้าหลังบ้าน แท็บ Registrations เลข REG-xxx รอทดสอบลงทะเบียนจริง",backend,In Review
+B6,B0,Task,[BE-06] Deploy หลังบ้าน (Apps Script v11) และเว็บขึ้น Netlify,"cpe-seminar.netlify.app และ Apps Script web app เวอร์ชัน 11",backend,Done

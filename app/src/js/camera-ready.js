@@ -1,25 +1,12 @@
-// NEW-07: attach the camera-ready file to an accepted paper (mock until the API exists).
+// NEW-07: send the camera-ready file of an accepted paper. The backend checks code + email, the result and the deadline.
 (function () {
-  const S = window.ReviewStore;
-  const U = (th, en) => (S.lang === "en" ? en : th);
+  const S = window.ReviewStore, U = S.U;
   const $ = (id) => document.getElementById(id);
-  const form = $("cr-form"), pick = $("cr-pick"), code = $("cr-code"), file = $("cr-file"), result = $("cr-result");
-  const eligible = (p) => p.status === "result_sent" && ["accept", "minor", "major"].includes(p.review?.decision);
+  const form = $("cr-form"), code = $("cr-code"), email = $("cr-email"), file = $("cr-file"), result = $("cr-result");
+  const button = form.querySelector('[type="submit"]');
 
-  function fillPick() {
-    pick.length = 1; // keep the placeholder
-    for (const p of S.list().filter(eligible)) pick.add(new Option(`${p.id} · ${p.title}`, p.id));
-  }
-
-  function checkCode() {
-    const id = code.value.trim().toUpperCase();
-    if (!id) return U("กรุณากรอกรหัสบทความ", "Enter your paper code.");
-    const p = S.get(id);
-    if (!p) return U(`ไม่พบบทความรหัส ${id}`, `No paper with code ${id}.`);
-    if (p.status === "camera_ready") return U(`บทความ ${id} ส่งฉบับสมบูรณ์แล้ว`, `A final version for ${id} was already received.`);
-    if (!eligible(p)) return U(`บทความ ${id} ยังส่งฉบับสมบูรณ์ไม่ได้ ต้องได้รับผลการพิจารณาว่ารับหรือให้แก้ไขก่อน`, `${id} cannot upload a final version. It needs a sent result of accept or revision first.`);
-    return "";
-  }
+  const checkCode = () => (code.value.trim() ? "" : U("กรุณากรอกรหัสบทความ", "Enter your paper code."));
+  const checkEmail = () => (email.value.trim() && email.validity.valid ? "" : U("กรุณากรอกอีเมลให้ถูกต้อง", "Enter a valid email address."));
   function checkFile() {
     const f = file.files[0];
     const msg = S.checkFile(f, ["pdf", "doc", "docx"], 10);
@@ -30,36 +17,33 @@
     $(el.id + "-err").textContent = msg;
     return !msg;
   }
-
-  pick.addEventListener("change", () => { if (pick.value) { code.value = pick.value; show(code, ""); } });
-  code.addEventListener("input", () => { pick.value = ""; if (code.getAttribute("aria-invalid") === "true") show(code, checkCode()); });
+  for (const [el, check] of [[code, checkCode], [email, checkEmail]])
+    el.addEventListener("input", () => { if (el.getAttribute("aria-invalid") === "true") show(el, check()); });
   file.addEventListener("change", () => show(file, file.files.length ? checkFile() : ""));
 
-  form.addEventListener("submit", (e) => {
+  const ERR = {
+    closed: U("เลยกำหนดส่งฉบับสมบูรณ์แล้ว", "The camera-ready deadline has passed."),
+    not_found: U("ไม่พบบทความที่ตรงกับรหัสและอีเมลนี้", "No paper matches this code and email.")
+  };
+  form.addEventListener("submit", async (e) => {
     e.preventDefault();
     result.textContent = "";
     result.classList.remove("error");
-    const codeOk = show(code, checkCode()), fileOk = show(file, checkFile());
-    if (!codeOk) return code.focus();
-    if (!fileOk) return file.focus();
+    const bad = [[code, checkCode()], [email, checkEmail()], [file, checkFile()]].filter(([el, msg]) => !show(el, msg));
+    if (bad.length) return bad[0][0].focus();
 
-    let paper;
     try {
-      paper = S.update(code.value.trim().toUpperCase(),
-        { cameraReady: { ...S.fileMeta(file.files[0]), at: new Date().toISOString() }, status: "camera_ready" });
+      const f = file.files[0];
+      const r = await S.busy(button, U("กำลังอัปโหลด กรุณาอย่าปิดหน้านี้…", "Uploading. Please keep this page open…"), async () =>
+        S.post("cameraReady", { id: code.value.trim(), email: email.value.trim(), fileName: f.name, fileBase64: await S.readFile(f) }));
+      form.reset();
+      result.innerHTML = `${U("ได้รับฉบับสมบูรณ์แล้ว", "Final version received")}: <strong>${S.esc(r.id)}</strong> · ${S.esc(r.cameraFileName)}
+        · ${S.esc(S.date(r.cameraAt))} · <span class="r-badge" data-status="camera_ready">${S.esc(S.label(S.STATUS, "camera_ready"))}</span>`;
     } catch (err) {
       result.classList.add("error");
-      result.textContent = U("บันทึกไม่สำเร็จ กรุณาลองใหม่ (เบราว์เซอร์อาจปิดการเก็บข้อมูล)", "Could not save. Try again (browser storage may be blocked or full).");
-      return result.focus();
+      result.textContent = ERR[err.code] || err.message;
     }
-    form.reset();
-    form.querySelectorAll("[aria-invalid]").forEach((el) => el.removeAttribute("aria-invalid"));
-    fillPick();
-    result.innerHTML = `${U("ได้รับฉบับสมบูรณ์แล้ว", "Final version received")}: <strong>${S.esc(paper.id)}</strong> · ${S.esc(paper.cameraReady.name)}
-      · ${S.esc(S.date(paper.cameraReady.at))} · <span class="r-badge" data-status="${S.esc(paper.status)}">${S.esc(S.label(S.STATUS, paper.status))}</span>`;
     result.focus();
   });
-
-  fillPick();
-  form.querySelector('[type="submit"]').disabled = false;
+  button.disabled = false;
 })();

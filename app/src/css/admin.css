@@ -1,0 +1,125 @@
+/* หน้าแอดมิน (/admin/) และหน้านโยบาย (/privacy/) โหลดต่อจาก style.css */
+.form { display: grid; gap: 16px; margin-top: 20px; }
+.form[hidden] { display: none; }
+.form label { display: grid; gap: 6px; font-weight: 600; color: var(--deep); font-size: 16px; }
+.form input, .form select, .form textarea, .admin-tools input, .admin-tools select, .admin-table input, .admin-table select {
+  font: inherit; font-weight: 400; color: var(--text); background: #fff; border: 1.5px solid var(--line); border-radius: var(--radius-sm);
+  padding: 10px 12px; min-height: 44px; width: 100%;
+}
+.form input:focus-visible, .form select:focus-visible, .form textarea:focus-visible, .admin-table input:focus-visible, .admin-table select:focus-visible { outline: 3px solid var(--blue); outline-offset: 1px; }
+.form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+.form-actions { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.form-msg { color: var(--muted); font-weight: 500; }
+.form-msg.err { color: #B3261E; }
+.form-msg.ok { color: #1B6E34; }
+
+body.admin { background: var(--page); }
+.admin-bar { background: var(--band); color: #fff; }
+.admin-bar-in { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 64px; flex-wrap: wrap; }
+.admin-bar strong { font-size: 20px; }
+.admin-who { color: #E7EDF5; font-size: 15px; }
+.admin-main { padding-top: 32px; padding-bottom: 64px; }
+.admin-login { max-width: 460px; margin: 48px auto; display: grid; gap: 14px; }
+.admin-tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+.admin-tabs button { font: inherit; font-weight: 600; min-height: 44px; padding: 8px 20px; border-radius: 999px; border: 0; background: #fff; color: var(--deep); cursor: pointer; }
+.admin-tabs button[aria-selected="true"] { background: var(--band); color: #fff; }
+.admin-tools { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
+.admin-tools input { flex: 1 1 260px; width: auto; }
+.admin-tools select { width: auto; }
+.admin-table td { vertical-align: top; }
+.admin-table td input, .admin-table td select { min-width: 120px; }
+.admin-table td .muted, .muted { color: var(--muted); font-size: 15px; }
+.admin-table details { margin-top: 6px; }
+.btn.small { min-height: 44px; padding: 8px 16px; font-size: 16px; }
+.btn-link { background: none; border: 0; font: inherit; color: var(--link); text-decoration: underline; cursor: pointer; min-height: 44px; padding: 0 8px; }
+.admin-bar .btn-link { color: var(--yellow); }
+.btn-link.danger { color: #B3261E; }
+#toast { min-height: 28px; margin-bottom: 8px; }
+.btn-outline { background: #fff; color: var(--deep); border: 2px solid var(--primary); }
+.btn-outline:hover { background: var(--sky-50); }
+
+/* ให้ attribute hidden ซ่อนได้เสมอ แม้องค์ประกอบนั้นตั้ง display ไว้ */
+[hidden] { display: none !important; }
+.tpl-card { display: grid; gap: 10px; align-content: start; background: var(--page); box-shadow: none; }
+
+.status-pill { display: inline-block; padding: 4px 14px; border-radius: 999px; font-weight: 600; font-size: 15px; background: var(--sky-50); color: var(--deep); }
+.status-pill.s-accepted, .status-pill.s-camera_ready { background: #E6F4EA; color: #1B6E34; }
+.status-pill.s-rejected, .status-pill.s-withdrawn { background: #FDECEA; color: #B3261E; }
+.status-pill.s-under_review { background: #FFFBD6; color: #5B4B00; }
+.status-pill.s-submitted { background: #E6F4EA; color: #1B6E34; }
+.btn-yellow { background: var(--yellow); color: var(--deep); }
+.btn-yellow:hover { background: #E8DD00; }
+
+.admin-tabs button.admin-edit-site { margin-left: auto; border-radius: 999px; font-weight: 700; background: var(--yellow); color: var(--deep); }
+.admin-tabs button.admin-edit-site:hover { background: var(--yellow-dark); }
+
+
+/* ===== ระบบพิจารณาบทความ (ผู้รีวิว / แผงพิจารณา / รายงาน) ===== */
+.badge { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; margin-left: 4px; border-radius: 999px; background: var(--yellow); color: var(--deep); font-size: 13px; font-weight: 700; }
+.chk { display: inline-flex !important; align-items: center; gap: 8px; font-weight: 500 !important; color: var(--ink, inherit) !important; }
+.chk input { width: auto !important; min-height: 0 !important; }
+.chk-group { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 12px 16px; }
+.chk-group legend { font-weight: 600; color: var(--deep); padding: 0 6px; }
+.chk-group > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
+.pre, .feedback { white-space: pre-wrap; }
+.row-actions { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+label.inline { display: inline-flex !important; align-items: center; gap: 8px; }
+label.inline input { width: auto; }
+
+.flow-chip { display: inline-block; margin-top: 6px; padding: 2px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; background: var(--sky-50); color: var(--deep); }
+.flow-chip.f-overdue { background: #FDE7E5; color: #B3261E; }
+.flow-chip.f-decide { background: #FFF8C5; color: #6B5800; }
+.admin-table tr.row-open > td { background: var(--sky-50); }
+.wf-row > td { background: #fff; padding: 0 !important; }
+/* the panel is as wide as the visible part of the table, so it never needs sideways scrolling */
+#tab-subs > .table-wrap { container-type: inline-size; }
+.prog-cell .btn { margin-top: 10px; }
+.wf { position: sticky; left: 0; width: 100cqw; box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 16px; border: 2px solid var(--band); border-top: 0; border-radius: 0 0 var(--radius) var(--radius); }
+.wf-step { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.wf-step h3 { font-size: 18px; margin: 0; color: var(--deep); }
+.wf-step .form-actions input[type="text"] { flex: 1 1 260px; }
+.wf-step textarea { width: 100%; }
+.scan-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.scan-list li { padding: 4px 12px; border-radius: 999px; font-size: 14px; font-weight: 500; }
+.scan-ok { background: #E6F4EA; color: #1B6E34; }
+.scan-warn { background: #FFF4E5; color: #8A4B00; }
+.scan-info { background: var(--sky-50); color: var(--deep); }
+.pick-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 8px; }
+.pick-list .match { color: var(--deep) !important; font-weight: 600 !important; }
+.rv-table td { min-width: 120px; }
+.admin-table tr.overdue td { background: #FFF5F4; }
+
+
+.rp-summary { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
+.rp-chip { padding: 6px 14px; border-radius: 999px; background: var(--sky-50); color: var(--deep); font-weight: 600; font-size: 14px; }
+.rp-chip.total { background: var(--band); color: #fff; }
+.rp-chip.warn { background: #FFF4E5; color: #8A4B00; }
+.rp-group { margin: 24px 0 8px; color: var(--deep); font-size: 19px; }
+#cat-form textarea { font-family: ui-monospace, Menlo, monospace; font-size: 15px; }
+
+@media print {
+  body.print-report .admin-bar, body.print-report .admin-tabs, body.print-report #toast, body.print-report .no-print,
+  body.print-report #app > div:not(#tab-report) { display: none !important; }
+  body.print-report #tab-report { display: block !important; box-shadow: none; border: 0; padding: 0; }
+  body.print-report .admin-main { padding: 0; }
+  body.print-report .rp-table { font-size: 12px; }
+  body.print-report .rp-group { break-after: avoid; }
+  body.print-report tr { break-inside: avoid; }
+}
+.admin-table td.title-cell { min-width: 280px; }
+.admin-table td.slot-cell { min-width: 170px; }
+.admin-table td.slot-cell input { display: block; width: 100%; margin-bottom: 6px; }
+.admin-tools .chk input, .pick-list .chk input, .wf-step .chk input { flex: none; min-width: 0; width: 18px !important; height: 18px; }
+.admin-tools .chk { flex: 1 1 auto; }
+
+/* ===== เข้าสู่ระบบด้วย Google ===== */
+.g-wrap { display: grid; gap: 10px; justify-items: start; }
+.g-or { display: flex; align-items: center; gap: 12px; width: 100%; color: var(--muted); font-size: 14px; }
+.g-or::before, .g-or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.g-btn { min-height: 44px; }
+.privacy h2 { font-size: 20px; margin-top: 20px; color: var(--deep); }
+.privacy ul { padding-left: 20px; display: grid; gap: 8px; }
+
+/* back to the public site */
+.admin-home { color: inherit; text-decoration: none; font-weight: 600; margin-inline-end: 16px; white-space: nowrap; }
+.admin-home:hover, .admin-home:focus-visible { text-decoration: underline; }

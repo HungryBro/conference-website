@@ -1,20 +1,21 @@
 // NEW-06: send review results (organizer) and check a result (author). Behaviour is in src/js/paper-results.js
-module.exports = ({ U, note }) => ({
+module.exports = ({ U, gate }) => ({
   intro: U("ผู้จัดงานตรวจและส่งผลการพิจารณา ผู้เขียนตรวจสอบผลของตัวเอง", "Organizers check and send review results. Authors look up their own result."),
   html: `
-    ${note(U("หน้านี้ใช้ข้อมูลตัวอย่าง ยังไม่มีการส่งอีเมลจริง การส่งอีเมลเป็นงานของระบบหลังบ้าน (backend)", "This page uses sample data. No real email is sent: email delivery is a backend task."))}
     <div class="r-actions" role="group" aria-label="${U("เลือกมุมมอง", "Choose view")}">
       <button type="button" class="r-btn" data-view="organizer" aria-pressed="true">${U("ผู้จัดงาน", "Organizer")}</button>
       <button type="button" class="r-btn secondary" data-view="author" aria-pressed="false">${U("ผู้เขียน", "Author")}</button>
     </div>
     <div class="r-msg" id="pr-msg" role="status" tabindex="-1"></div>
-    <div id="pr-organizer">
+    <div id="pr-organizer" class="r-form">
+    ${gate({ title: U("เข้าสู่ระบบผู้จัดงาน", "Organizer sign-in"), hint: U("หน้านี้สำหรับผู้จัดงานเท่านั้น ใช้บัญชีเดียวกับหลังบ้านแอดมิน", "For organizers only. Use the same account as the admin page."), settings: true })}
+    <div id="rs-app" hidden><div>
       <h2>${U("รอส่งผล", "Waiting to be sent")}</h2>
-      <p class="r-hint">${U("ทีมยังไม่ได้ตัดสินใจว่าผู้เขียนจะเห็นชื่อผู้รีวิวหรือไม่ ค่าเริ่มต้นคือไม่แสดง", "The team has not yet decided whether authors see reviewer names. The default is hidden.")}</p>
+      <p class="r-hint">${U("ผู้เขียนจะได้รับผลและความเห็นผู้รีวิวทางอีเมล ชื่อผู้รีวิวไม่แสดงถ้าไม่เลือก", "Authors get the result and review comments by email. Reviewer names stay hidden unless you tick the box.")}</p>
       <div id="pr-reviewed" class="pr-list"></div>
       <h2>${U("บทความที่ถูกตีกลับ", "Returned papers")}</h2>
       <div id="pr-returned" class="pr-list"></div>
-    </div>
+    </div></div></div>
     <div id="pr-author" hidden>
       <h2>${U("ตรวจสอบผลการพิจารณา", "Check your result")}</h2>
       <form class="r-form" id="pr-form" novalidate>
