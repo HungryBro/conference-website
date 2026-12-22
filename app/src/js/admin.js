@@ -602,8 +602,7 @@
 
   /* ---------- templates ---------- */
   var TPL = [
-    { key: "word", label: "เทมเพลต Word", accept: ".docx,.doc,.dotx", hint: "ไฟล์ .docx / .doc / .dotx" },
-    { key: "latex", label: "เทมเพลต LaTeX", accept: ".zip,.tex", hint: "ไฟล์ .zip (รวม .tex .cls .bib) หรือ .tex" }
+    { key: "word", label: "เทมเพลต Word", accept: ".docx,.doc,.dotx", hint: "ไฟล์ .docx / .doc / .dotx" }
   ];
   function renderTemplates(t) {
     var box = $("tpl-list"); box.textContent = "";
