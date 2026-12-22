@@ -202,7 +202,8 @@ function handleSubmit_(r) {
 }
 
 /* ============ ฝั่งแอดมิน (ล็อกอินด้วยอีเมล + รหัสผ่าน) ============ */
-const SESSION_SECONDS = 6 * 3600; // ล็อกอินค้างได้ 6 ชม. (เพดานของ CacheService)
+const SESSION_SECONDS = 6 * 3600; // อายุแคชของ session (เพดานของ CacheService)
+const SESSION_DAYS = 30;          // ล็อกอินค้างได้ 30 วัน (เก็บใน Script Properties)
 const MIN_PASSWORD = 8;
 
 function handleAdmin_(r) {
@@ -223,7 +224,7 @@ function handleAdmin_(r) {
       return { ok: true };
 
     case 'logout':
-      CacheService.getScriptCache().remove('sess_' + r.token);
+      if (r.token) dropSession_('sess_' + r.token);
       return { ok: true };
 
     case 'listSubmissions': return { ok: true, items: readSubs_(), statuses: STATUSES };
@@ -355,10 +356,37 @@ function googleEmail_(credential) {
   if (Number(t.exp) * 1000 < Date.now()) throw fail_('google_invalid');
   return { email: String(t.email).toLowerCase(), name: clean_(t.name, 150) };
 }
+/* session: เก็บใน Script Properties (อยู่ได้ SESSION_DAYS วัน) และแคชไว้ใน CacheService ให้อ่านเร็ว */
 function newSession_(prefix, email) {
   const token = Utilities.getUuid() + Utilities.getUuid();
+  const props = PropertiesService.getScriptProperties();
+  const now = Date.now();
+  // ล้าง session ที่หมดอายุแล้ว
+  const all = props.getProperties();
+  for (const k in all) {
+    if (k.indexOf('sess_') !== 0 && k.indexOf('rsess_') !== 0) continue;
+    try { if (JSON.parse(all[k]).x < now) props.deleteProperty(k); } catch (e) { props.deleteProperty(k); }
+  }
+  props.setProperty(prefix + token, JSON.stringify({ e: email, x: now + SESSION_DAYS * 86400000 }));
   CacheService.getScriptCache().put(prefix + token, email, SESSION_SECONDS);
   return token;
+}
+function getSession_(key) {
+  const cache = CacheService.getScriptCache();
+  const hit = cache.get(key);
+  if (hit) return hit;
+  const raw = PropertiesService.getScriptProperties().getProperty(key);
+  if (!raw) return null;
+  try {
+    const s = JSON.parse(raw);
+    if (s.x > Date.now()) { cache.put(key, s.e, SESSION_SECONDS); return s.e; }
+  } catch (e) {}
+  PropertiesService.getScriptProperties().deleteProperty(key);
+  return null;
+}
+function dropSession_(key) {
+  CacheService.getScriptCache().remove(key);
+  PropertiesService.getScriptProperties().deleteProperty(key);
 }
 function googleLogin_(r) {
   const g = googleEmail_(r.credential);
@@ -407,7 +435,7 @@ function initData_(email, admin) {
 
 function verifySession_(token) {
   if (!token) throw fail_('unauthorized');
-  const email = CacheService.getScriptCache().get('sess_' + token);
+  const email = getSession_('sess_' + token);
   if (!email) throw fail_('unauthorized');
   return email;
 }
@@ -1229,7 +1257,7 @@ function handleReviewer_(r) {
     if (rv.status !== 'approved') throw fail_('account_disabled');
     return Object.assign({ ok: true, token: newSession_('rsess_', rv.email) }, reviewerData_(rv));
   }
-  const email = r.token ? CacheService.getScriptCache().get('rsess_' + r.token) : null;
+  const email = r.token ? getSession_('rsess_' + r.token) : null;
   if (!email) throw fail_('unauthorized');
   const me = findReviewer_(email);
   if (!me || me.status !== 'approved') throw fail_('unauthorized'); // ถูกระงับ/ลบแล้ว มีผลทันที
@@ -1252,7 +1280,7 @@ function handleReviewer_(r) {
       updateReviewer_(me.email, { passHash: hashPass_(String(r.newPassword)) });
       return { ok: true };
     case 'rvLogout':
-      CacheService.getScriptCache().remove('rsess_' + r.token);
+      if (r.token) dropSession_('rsess_' + r.token);
       return { ok: true };
   }
   throw fail_('unknown_action');
@@ -1269,9 +1297,7 @@ function reviewerLogin_(r) {
   cache.remove(failKey);
   if (rv.status === 'pending') throw fail_('pending_approval');
   if (rv.status !== 'approved') throw fail_('account_disabled');
-  const token = Utilities.getUuid() + Utilities.getUuid();
-  cache.put('rsess_' + token, email, SESSION_SECONDS);
-  return Object.assign({ ok: true, token: token }, reviewerData_(rv));
+  return Object.assign({ ok: true, token: newSession_('rsess_', email) }, reviewerData_(rv));
 }
 
 // งานของผู้รีวิว: ไม่ส่งชื่อผู้เขียน / อีเมล / สังกัด (blind review)

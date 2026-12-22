@@ -32,7 +32,7 @@
   var calls = 0; // นับคำสั่งอื่นที่ไม่ใช่การโหลดข้อมูล ใช้ใน refresh()
   function api(action, data) {
     if (action !== "init") calls++;
-    var body = Object.assign({ action: action, token: sessionStorage.getItem(TOKEN_KEY) || "" }, data || {});
+    var body = Object.assign({ action: action, token: localStorage.getItem(TOKEN_KEY) || "" }, data || {});
     return fetch(cfg.API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) })
       .then(function (r) { return r.json(); })
       .then(function (res) {
@@ -59,8 +59,8 @@
     $("login-msg").textContent = msg || "";
   }
   function logout(msg) {
-    if (sessionStorage.getItem(TOKEN_KEY)) fetch(cfg.API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "logout", token: sessionStorage.getItem(TOKEN_KEY) }) }).catch(function () {});
-    sessionStorage.removeItem(TOKEN_KEY); sessionStorage.removeItem("cpe_edit"); me = null;
+    if (localStorage.getItem(TOKEN_KEY)) fetch(cfg.API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "logout", token: localStorage.getItem(TOKEN_KEY) }) }).catch(function () {});
+    localStorage.removeItem(TOKEN_KEY); sessionStorage.removeItem("cpe_edit"); me = null;
     showLogin(msg);
   }
   $("login-form").addEventListener("submit", function (ev) {
@@ -68,7 +68,7 @@
     var f = $("login-form").elements, btn = $("login-form").querySelector("button");
     btn.disabled = true; $("login-msg").textContent = "กำลังเข้าสู่ระบบ…";
     api("login", { email: f.email.value, password: f.password.value }).then(function (r) {
-      sessionStorage.setItem(TOKEN_KEY, r.token); f.password.value = ""; $("login-msg").textContent = ""; start(r);
+      localStorage.setItem(TOKEN_KEY, r.token); f.password.value = ""; $("login-msg").textContent = ""; start(r);
     }).catch(function (e) { $("login-msg").textContent = errText(e); })
       .then(function () { btn.disabled = false; });
   });
@@ -693,12 +693,12 @@
   if (window.CPE_GSI) window.CPE_GSI($("g-admin"), function (credential) {
     $("login-msg").textContent = "กำลังเข้าสู่ระบบ…";
     api("googleLogin", { credential: credential }).then(function (r) {
-      sessionStorage.setItem(TOKEN_KEY, r.token); $("login-msg").textContent = ""; start(r);
+      localStorage.setItem(TOKEN_KEY, r.token); $("login-msg").textContent = ""; start(r);
     }).catch(function (e) { $("login-msg").textContent = errText(e); });
   });
 
   /* ---------- boot ---------- */
   if (!cfg.API_URL) { showLogin("ยังไม่ได้ตั้งค่า API_URL ในไฟล์ app/src/js/config.js (ดู backend/SETUP.md)"); return; }
   showLogin("");
-  if (sessionStorage.getItem(TOKEN_KEY)) start();
+  if (localStorage.getItem(TOKEN_KEY)) start();
 })();

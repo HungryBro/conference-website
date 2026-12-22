@@ -17,7 +17,7 @@
     return n;
   }
   function api(action, data) {
-    var body = Object.assign({ action: action, token: sessionStorage.getItem(TOKEN_KEY) || "" }, data || {});
+    var body = Object.assign({ action: action, token: localStorage.getItem(TOKEN_KEY) || "" }, data || {});
     return fetch(cfg.API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) })
       .then(function (r) { return r.json(); })
       .then(function (r) { if (!r.ok) { var e = new Error(r.error || "error"); e.code = r.error; throw e; } return r; });
