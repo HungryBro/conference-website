@@ -64,16 +64,14 @@ const CONFERENCE_DATA = {
     { week: 9, title: { th: "วันจัดงาน", en: "Conference day" }, date: TBA, key: true }
   ],
 
-  // ขอบเขตหัวข้อ 4 กลุ่ม (ปรับ 22/12/2026) (ตกลงในที่ประชุม 12/11/2026) — คำอธิบายเป็นร่าง แก้ได้
+  // ขอบเขตหัวข้อ 3 กลุ่ม (ปรับ 22/12/2026) (ตกลงในที่ประชุม 12/11/2026) — คำอธิบายเป็นร่าง แก้ได้
   topics: [
-    { icon: "cpu", name: { th: "ปัญญาประดิษฐ์", en: "Artificial Intelligence (AI)" },
-      desc: { th: "ระบบอัจฉริยะ การประมวลผลภาษาและภาพ", en: "Intelligent systems, language and image processing" } },
-    { icon: "database", name: { th: "การเรียนรู้ของเครื่องและโครงสร้างพื้นฐานข้อมูล", en: "ML / Data Infrastructure" },
-      desc: { th: "โมเดลการเรียนรู้ของเครื่อง ระบบจัดเก็บ ประมวลผล และวิเคราะห์ข้อมูล", en: "Machine learning models and systems to store, process and analyse data" } },
-    { icon: "chip", name: { th: "อินเทอร์เน็ตของสรรพสิ่ง", en: "Internet of Things (IoT)" },
-      desc: { th: "อุปกรณ์เชื่อมต่อ เซนเซอร์ และระบบสมองกลฝังตัว", en: "Connected devices, sensors and embedded systems" } },
     { icon: "shield", name: { th: "ความมั่นคงปลอดภัย", en: "Security" },
-      desc: { th: "ความปลอดภัยของระบบ เครือข่าย และข้อมูล", en: "System, network and data security" } }
+      desc: { th: "ความปลอดภัยของระบบ เครือข่าย และข้อมูล", en: "System, network and data security" } },
+    { icon: "database", name: { th: "โครงสร้างพื้นฐาน", en: "Infrastructure" },
+      desc: { th: "ระบบจัดเก็บและประมวลผลข้อมูล คลาวด์ เครือข่าย และอุปกรณ์ IoT", en: "Data storage and processing, cloud, networks and IoT devices" } },
+    { icon: "cpu", name: { th: "การเรียนรู้ของเครื่องและปัญญาประดิษฐ์", en: "ML / AI" },
+      desc: { th: "โมเดลการเรียนรู้ของเครื่อง ระบบอัจฉริยะ การประมวลผลภาษาและภาพ", en: "Machine learning models, intelligent systems, language and image processing" } }
   ],
 
   // วิทยากร — เติมเมื่อได้ชื่อ

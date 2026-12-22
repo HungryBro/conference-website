@@ -883,8 +883,8 @@ function resultText_(decision, recs) {
   return DECISIONS[decision];
 }
 const CAMERA_EXT = ['pdf', 'docx', 'doc'];
-const DEFAULT_CATEGORIES = 'AI|ปัญญาประดิษฐ์|Artificial Intelligence\nML|การเรียนรู้ของเครื่องและโครงสร้างพื้นฐานข้อมูล|ML / Data Infrastructure\n' +
-  'IOT|อินเทอร์เน็ตของสรรพสิ่ง|Internet of Things\nSEC|ความมั่นคงปลอดภัย|Security';
+const DEFAULT_CATEGORIES = 'SEC|ความมั่นคงปลอดภัย|Security\nINFRA|โครงสร้างพื้นฐาน|Infrastructure\n' +
+  'AI|การเรียนรู้ของเครื่องและปัญญาประดิษฐ์|ML / AI';
 
 function optProp_(k) { try { return prop_(k); } catch (e) { return ''; } }
 function mail_(to, subject, body) {
