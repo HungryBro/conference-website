@@ -123,3 +123,10 @@ label.inline input { width: auto; }
 /* back to the public site */
 .admin-home { color: inherit; text-decoration: none; font-weight: 600; margin-inline-end: 16px; white-space: nowrap; }
 .admin-home:hover, .admin-home:focus-visible { text-decoration: underline; }
+
+/* loading while the saved login is checked (Apps Script can take a few seconds) */
+.admin-boot { display: flex; align-items: center; gap: 12px; color: var(--muted, #5b6270); }
+.admin-boot[hidden] { display: none; }
+.admin-spin { width: 20px; height: 20px; flex: none; border: 3px solid #d6dcea; border-top-color: #2350b3; border-radius: 50%; animation: admin-spin .8s linear infinite; }
+@keyframes admin-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .admin-spin { animation-duration: 2.4s; } }

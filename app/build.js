@@ -696,6 +696,7 @@ function adminPage() {
   <span id="who" class="admin-who" hidden><span id="who-email"></span> <button type="button" id="logout" class="btn-link">ออกจากระบบ</button></span>
 </div></header>
 <main class="container admin-main">
+  <p id="boot" class="card admin-login admin-boot" role="status" hidden><span class="admin-spin" aria-hidden="true"></span>กำลังโหลดข้อมูลหลังบ้าน… อาจใช้เวลา 5–10 วินาที</p>
   <section id="login" class="card admin-login" hidden>
     <h1>เข้าสู่ระบบแอดมิน</h1>
     <p>สำหรับผู้จัดงานเท่านั้น</p>
