@@ -152,8 +152,7 @@ const CONFERENCE_DATA = {
     language: { th: "[ภาษาของบทความ]", en: "[Paper language]" },
     review: { th: "[รูปแบบการพิจารณา เช่น ไม่เปิดเผยชื่อทั้งสองฝ่าย]", en: "[Review type, e.g. double-blind]" },
     templates: [
-      { key: "word", label: { th: "เทมเพลต Word", en: "Word template" }, file: "" },
-      { key: "latex", label: { th: "เทมเพลต LaTeX", en: "LaTeX template" }, file: "" }
+      { key: "word", label: { th: "เทมเพลต Word", en: "Word template" }, file: "" }
     ]
   },
 
