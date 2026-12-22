@@ -152,13 +152,13 @@ const CONFERENCE_DATA = {
   ],
 
   submission: {
-    systemNote: { th: "ระบบส่งบทความเปิดทดลองแล้ว ตอนนี้ข้อมูลยังเก็บในเบราว์เซอร์เท่านั้น", en: "The submission system is open for testing. Data is kept in your browser for now." },
+    systemNote: { th: "ส่งบทความ ตรวจสอบสถานะ และส่งฉบับสมบูรณ์ผ่านระบบออนไลน์ได้ที่นี่", en: "Submit a paper, check its status and send the camera-ready version online." },
     length: { th: "[จำนวนหน้า]", en: "[Page limit]" },
     language: { th: "[ภาษาของบทความ]", en: "[Paper language]" },
     review: { th: "[รูปแบบการพิจารณา เช่น ไม่เปิดเผยชื่อทั้งสองฝ่าย]", en: "[Review type, e.g. double-blind]" },
     templates: [
-      { label: { th: "เทมเพลต Word", en: "Word template" }, file: "" },
-      { label: { th: "เทมเพลต LaTeX", en: "LaTeX template" }, file: "" }
+      { key: "word", label: { th: "เทมเพลต Word", en: "Word template" }, file: "" },
+      { key: "latex", label: { th: "เทมเพลต LaTeX", en: "LaTeX template" }, file: "" }
     ]
   },
 

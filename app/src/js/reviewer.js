@@ -1,25 +1,27 @@
-// Reviewer page (NEW-05): pick reviewer → pick paper → form → confirm → send.
+// Reviewer page (NEW-05): sign in → pick paper → form → confirm → send. A sent review can be edited until the organizers decide.
 (function () {
-  const S = window.ReviewStore;
-  const U = (th, en) => (S.lang === "en" ? en : th);
-  const e = S.esc;
+  const S = window.ReviewStore, U = S.U, e = S.esc;
   const $ = (id) => document.getElementById(id);
-  const who = $("rv-who"), msg = $("rv-msg"), list = $("rv-list"), papers = $("rv-papers"), detail = $("rv-detail");
-  let openId = null;
+  const msg = $("rv-msg"), papers = $("rv-papers"), detail = $("rv-detail");
+  const MAX_COMMENT = 8000; // backend limit for one review
+  let me = {}, items = [], openId = null, adminNotes = false; // openId = reviewId
 
-  const mine = () => S.list().filter((p) => p.status === "assigned" && p.reviewer === who.value);
+  const canEdit = (it) => !it.locked && (it.status === "assigned" || it.status === "done");
+  // waiting first, then sent ones; declined or already decided without a review are left out
+  const mine = () => items.filter((it) => it.status === "done" || canEdit(it)).sort((a, b) => (a.status === "done") - (b.status === "done"));
   const say = (text, isError) => { msg.textContent = text; msg.classList.toggle("error", !!isError); };
-
-  who.insertAdjacentHTML("beforeend", S.REVIEWERS.map((r) => `<option value="${e(r.id)}">${e(r.name)}</option>`).join(""));
+  const load = (r) => { me = r; items = r.items || []; };
 
   function renderList() {
-    list.hidden = !who.value;
-    if (!who.value) { papers.innerHTML = ""; return; }
-    papers.innerHTML = mine().map((p) => `
-      <li><button type="button" class="rv-paper" data-id="${e(p.id)}" aria-pressed="${p.id === openId}">
-        <span class="rv-id">${e(p.id)}</span> <span>${e(p.title)}</span>
-        <span class="r-badge" data-status="${e(p.status)}">${e(S.label(S.STATUS, p.status))}</span>
-      </button></li>`).join("") || `<li class="r-hint">${U("ไม่มีบทความรอรีวิว", "No papers awaiting your review.")}</li>`;
+    papers.innerHTML = mine().map((it) => {
+      const status = it.status === "done" ? "reviewed" : "assigned";
+      return `
+      <li><button type="button" class="rv-paper" data-id="${e(it.reviewId)}" aria-pressed="${it.reviewId === openId}">
+        <span class="rv-id">${e(it.paperId)}</span> <span>${e(it.title)}</span>
+        <span class="r-badge" data-status="${status}">${e(S.label(S.STATUS, status))}</span>
+        ${it.dueDate && status === "assigned" ? `<span class="r-hint">${U("ส่งผลภายใน", "Due")} ${e(S.date(it.dueDate))}</span>` : ""}
+      </button></li>`;
+    }).join("") || `<li class="r-hint">${U("ไม่มีบทความรอรีวิว", "No papers awaiting your review.")}</li>`;
   }
 
   function close() { openId = null; detail.innerHTML = ""; }
@@ -58,22 +60,27 @@
 
   // shortcut: opening another paper drops the unsent draft, keep drafts per paper if reviewers get several long reviews
   function open(id) {
-    const p = mine().find((x) => x.id === id);
+    const p = mine().find((x) => x.reviewId === id);
     if (!p) return renderList();
     openId = id;
     renderList();
-    const f = p.file || {};
+    const sent = p.status === "done" ? { ...S.parseComment(p.comment), decision: p.recommendation, adminNote: p.adminNote, signedBy: p.signature } : null;
     detail.innerHTML = `
       <article class="rv-card">
-        <h2 id="rv-title" tabindex="-1">${e(p.id)}: ${e(p.title)}</h2>
+        <h2 id="rv-title" tabindex="-1">${e(p.paperId)}: ${e(p.title)}</h2>
         <dl>
           <dt>${U("หมวด", "Category")}</dt><dd>${e(S.label(S.CATEGORY, p.category))}</dd>
-          <dt>${U("บทคัดย่อ", "Abstract")}</dt><dd class="rv-pre">${e(p.abstract)}</dd>
-          <dt>${U("ไฟล์", "File")}</dt><dd>${e(f.name || "-")}${f.size ? ` · ${Math.ceil(f.size / 1024)} KB` : ""}${f.type ? ` · ${e(f.type)}` : ""}
-            <br><span class="r-hint">${U("ข้อมูลตัวอย่าง ยังเปิดไฟล์จริงไม่ได้", "Mock data: the file itself cannot be opened yet.")}</span></dd>
+          <dt>${U("บทคัดย่อ", "Abstract")}</dt><dd class="rv-pre">${e(p.abstract || "-")}</dd>
+          ${p.pages ? `<dt>${U("จำนวนหน้า (ประมาณ)", "Pages (estimate)")}</dt><dd>${e(p.pages)}</dd>` : ""}
+          ${sent ? `<dt>${U("ส่งผลเมื่อ", "Review sent")}</dt><dd>${e(S.date(p.submittedAt))}</dd>` : ""}
+          ${sent && !canEdit(p) ? [...S.reviewRows(sent, true), [U("ลงชื่อ", "Signed by"), e(sent.signedBy)]].map(([k, h]) => `<dt>${e(k)}</dt><dd class="rv-pre">${h}</dd>`).join("") : ""}
         </dl>
+        <div class="r-actions">
+          <button type="button" class="r-btn" id="rv-download">${U("ดาวน์โหลดบทความ (PDF)", "Download paper (PDF)")}</button>
+          ${sent ? "" : `<button type="button" class="r-btn secondary" id="rv-decline">${U("ปฏิเสธงานนี้", "Decline this review")}</button>`}
+        </div>
       </article>
-      <form class="r-form" id="rv-form" novalidate>
+      ${canEdit(p) ? `<form class="r-form" id="rv-form" novalidate>
         ${textField(TEXTS[0])}
         <h3 class="rv-sub">${U("คะแนนรายเกณฑ์ (1–5)", "Scores by criterion (1–5)")}</h3>
         ${Object.keys(S.CRITERIA).map(scoreField).join("")}
@@ -83,17 +90,24 @@
           ${Object.keys(S.DECISION).map((k) => `<label><input type="radio" name="decision" value="${k}" required> ${e(S.label(S.DECISION, k))}</label>`).join("")}
           <span class="r-error" id="rv-decision-error"></span>
         </fieldset>
-        ${textField(["rv-admin", "adminNote", "ความเห็นถึง Admin", "Note to the admin", false,
-          "ไม่ส่งให้ผู้เขียนบทความ", "Not sent to the authors."], 3)}
+        ${adminNotes ? textField(["rv-admin", "adminNote", "ความเห็นถึง Admin", "Note to the admin", false,
+          "ไม่ส่งให้ผู้เขียนบทความ", "Not sent to the authors."], 3) : ""}
         <div class="r-field">
           <label for="rv-sign">${U("ลงชื่อผู้รีวิว", "Reviewer signature (your name)")} ${req}</label>
-          <input type="text" id="rv-sign" name="signedBy" autocomplete="off" required aria-describedby="rv-sign-error">
+          <input type="text" id="rv-sign" name="signedBy" maxlength="150" autocomplete="off" required aria-describedby="rv-sign-error">
           <span class="r-error" id="rv-sign-error"></span>
         </div>
         <div class="r-actions"><button class="r-btn" type="submit">${U("ตรวจสอบก่อนส่ง", "Review before sending")}</button></div>
       </form>
-      <section class="rv-card" id="rv-confirm" aria-labelledby="rv-confirm-title" hidden></section>`;
+      <section class="rv-card" id="rv-confirm" aria-labelledby="rv-confirm-title" hidden></section>` : ""}`;
+    if (canEdit(p)) fill(sent || { signedBy: me.name });
     $("rv-title").focus();
+  }
+  function fill(v) {
+    const f = $("rv-form").elements;
+    for (const k of ["summary", "strengths", "weaknesses", "suggestions", "questions", "adminNote", "signedBy", "decision"]) if (f[k]) f[k].value = v[k] || "";
+    if (v.text) f.summary.value = v.text; // review written before this form existed
+    for (const k of Object.keys(S.CRITERIA)) f["score-" + k].value = String((v.scores || {})[k] || "");
   }
 
   const values = () => {
@@ -126,6 +140,10 @@
       if (!value && !first) first = inputs[0];
     }
     if (first) first.focus();
+    else if (S.formatComment(v).length > MAX_COMMENT) {
+      say(U("ความเห็นรวมกันยาวเกิน 8,000 ตัวอักษร กรุณาย่อให้สั้นลง", "Your comments are longer than 8,000 characters in total. Please shorten them."), true);
+      return false;
+    }
     return !first;
   }
 
@@ -143,27 +161,24 @@
     $("rv-form").hidden = true;
     box.hidden = false;
     $("rv-back").onclick = () => { box.hidden = true; $("rv-form").hidden = false; $("rv-summary").focus(); };
-    $("rv-send").onclick = () => send(v);
+    $("rv-send").onclick = (ev) => send(v, ev.target);
     $("rv-confirm-title").focus();
   }
 
-  function send(v) {
-    const id = openId;
-    // Another tab may have reassigned or reviewed this paper since the form opened.
-    if (!mine().some((p) => p.id === id)) {
-      close(); renderList(); $("rv-list-title").focus();
-      return say(U("บทความนี้ไม่ได้รอรีวิวจากคุณแล้ว ผลไม่ถูกส่ง", "This paper is no longer awaiting your review. Nothing was sent."), true);
-    }
-    try {
-      S.update(id, { status: "reviewed", review: { ...v, at: new Date().toISOString() } });
-    } catch (err) {
-      return say(U("ส่งผลไม่สำเร็จ กรุณาลองอีกครั้ง", "Could not send the review. Please try again."), true);
-    }
+  /** Run a request that returns the reviewer's fresh list, then go back to that list. */
+  async function act(btn, busyText, request, done) {
+    say("");
+    try { load(await S.busy(btn, busyText, request)); } catch (err) { if (err.code !== "unauthorized") say(err.message, true); return; }
     close(); renderList(); $("rv-list-title").focus();
-    say(U(`ส่งผลการพิจารณาบทความ ${id} แล้ว`, `Review for ${id} sent.`));
+    say(done);
+  }
+  function send(v, btn) {
+    const it = items.find((x) => x.reviewId === openId);
+    act(btn, U("กำลังส่ง…", "Sending…"),
+      () => S.post("rvSubmit", { reviewId: it.reviewId, recommendation: v.decision, comment: S.formatComment(v), signature: v.signedBy, adminNote: v.adminNote }, "reviewer"),
+      U(`ส่งผลการพิจารณาบทความ ${it.paperId} แล้ว`, `Review for ${it.paperId} sent.`));
   }
 
-  who.addEventListener("change", () => { close(); say(""); renderList(); });
   papers.addEventListener("click", (ev) => {
     const b = ev.target.closest(".rv-paper");
     if (!b) return;
@@ -171,11 +186,72 @@
     if (b.dataset.id === openId) $("rv-title").focus();
     else open(b.dataset.id);
   });
+  detail.addEventListener("click", (ev) => {
+    const btn = ev.target, it = items.find((x) => x.reviewId === openId);
+    if (btn.id === "rv-download") {
+      S.busy(btn, U("กำลังโหลด…", "Downloading…"), () => S.post("rvDownload", { paperId: it.paperId }, "reviewer").then(S.saveFile)).catch((err) => say(err.message, true));
+    } else if (btn.id === "rv-decline") {
+      const why = (prompt(U("เหตุผลที่ปฏิเสธ เช่น ไม่ตรงความเชี่ยวชาญ", "Reason for declining, e.g. outside my expertise")) || "").trim();
+      if (why) act(btn, U("กำลังส่ง…", "Sending…"), () => S.post("rvDecline", { reviewId: it.reviewId, comment: why }, "reviewer"),
+        U(`ปฏิเสธงาน ${it.paperId} แล้ว ผู้จัดงานจะมอบหมายคนอื่นแทน`, `You declined ${it.paperId}. The organizers will assign someone else.`));
+    }
+  });
   detail.addEventListener("submit", (ev) => {
     ev.preventDefault();
     say("");
     const v = values();
     if (validate(v)) showConfirm(v);
   });
-  renderList();
+
+  /* ---------- sign-up and password ---------- */
+  const reg = $("rv-reg"), regMsg = $("rv-reg-msg"), gateMsg = $("rs-msg");
+  /** One view at a time: /reviewer/ = sign in, /reviewer/#signup = sign up. */
+  function showView() {
+    const up = location.hash === "#signup";
+    $("rs-signin").hidden = up; $("rv-signup").hidden = !up;
+  }
+  window.addEventListener("hashchange", () => {
+    showView();
+    if ($("rs-gate").hidden) return; // already signed in
+    gateMsg.textContent = regMsg.textContent = "";
+    $(location.hash === "#signup" ? "rv-signup-title" : "rs-gate-title").focus();
+  });
+  showView();
+  async function signUp(btn, extra) {
+    const f = reg.elements;
+    regMsg.textContent = ""; regMsg.classList.remove("error");
+    try {
+      await S.busy(btn, U("กำลังส่ง…", "Sending…"), () => S.post("reviewerRegister", { name: f.name.value.trim(), affiliation: f.affiliation.value.trim(), hp: f.hp.value,
+        expertise: [...reg.querySelectorAll('[name="expertise"]:checked')].map((x) => x.value), ...extra }));
+    } catch (err) { regMsg.classList.add("error"); regMsg.textContent = err.message; regMsg.focus(); return; }
+    reg.reset();
+    // on to the sign-in view, with the new email filled in. replaceState: Back does not reopen the finished form
+    history.replaceState(null, "", location.pathname + location.search);
+    showView();
+    const login = $("rs-login").elements;
+    login.email.value = extra.email || ""; login.password.value = "";
+    gateMsg.classList.remove("error");
+    gateMsg.textContent = U("สมัครแล้ว รอผู้จัดงานอนุมัติก่อนจึงเข้าสู่ระบบได้ ระบบจะส่งอีเมลแจ้งเมื่ออนุมัติ", "Signed up. You can sign in once the organizers approve your account: you will get an email.");
+    gateMsg.tabIndex = -1; gateMsg.focus();
+  }
+  reg.addEventListener("submit", (ev) => {
+    ev.preventDefault();
+    signUp(reg.querySelector('[type="submit"]'), { email: reg.elements.email.value.trim(), password: reg.elements.password.value });
+  });
+  if (window.CPE_GSI) window.CPE_GSI($("rv-reg-google"), (credential) => signUp(reg.querySelector('[type="submit"]'), { credential }), "signup_with");
+
+  $("rv-pw").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const f = ev.target, v = f.elements;
+    try {
+      await S.busy(f.querySelector("button"), U("กำลังบันทึก…", "Saving…"), () => S.post("rvChangePassword", { oldPassword: v.oldPassword.value, newPassword: v.newPassword.value }, "reviewer"));
+      f.reset(); say(U("บันทึกรหัสผ่านใหม่แล้ว", "Password saved."));
+    } catch (err) { say(err.code === "invalid_login" ? U("รหัสผ่านเดิมไม่ถูกต้อง", "The current password is wrong.") : err.message, true); }
+  });
+
+  S.ready.then((c) => {
+    adminNotes = (c.features || []).includes("adminNote"); // backends deployed before this field would drop the note silently
+    $("rv-reg-cats").innerHTML = Object.keys(S.CATEGORY).map((k) =>
+      `<label class="rg-choice"><input type="checkbox" name="expertise" value="${e(k)}"> ${e(S.label(S.CATEGORY, k))}</label>`).join("");
+  }).catch(() => {}).then(() => S.gate("reviewer", (r) => { load(r); close(); say(""); renderList(); }));
 })();

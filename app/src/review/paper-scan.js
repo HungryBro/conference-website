@@ -1,9 +1,9 @@
-// NEW-03 quick scan + NEW-04 assign to reviewer. Rows and the detail panel are rendered by src/js/paper-scan.js
-module.exports = ({ U }) => ({
-  intro: U("ตรวจบทความเบื้องต้น แล้วตีกลับพร้อมเหตุผล หรือส่งต่อให้ผู้รีวิว", "Screen each paper, then return it with a reason or assign it to a reviewer."),
+// NEW-03 quick scan. Reviewers are assigned on the admin page. Rows and the detail panel are rendered by src/js/paper-scan.js
+module.exports = ({ U, gate }) => ({
+  intro: U("ตรวจบทความเบื้องต้น แล้วตีกลับพร้อมเหตุผล หรือไปมอบหมายผู้รีวิวในหน้า Admin", "Screen each paper, then return it with a reason or assign reviewers on the admin page."),
   html: `
-    <p class="r-mock">${U("ข้อมูลตัวอย่าง เก็บไว้ในเบราว์เซอร์นี้เท่านั้น", "Sample data, stored in this browser only.")}</p>
-    <noscript><p class="r-msg error">${U("หน้านี้ต้องเปิดใช้ JavaScript", "This page needs JavaScript.")}</p></noscript>
+    ${gate({ title: U("เข้าสู่ระบบผู้จัดงาน", "Organizer sign-in"), hint: U("หน้านี้สำหรับผู้จัดงานเท่านั้น ใช้บัญชีเดียวกับหลังบ้านแอดมิน", "For organizers only. Use the same account as the admin page."), settings: true })}
+    <div id="rs-app" hidden>
     <div class="r-field ps-filter">
       <label for="ps-filter">${U("กรองตามสถานะ", "Filter by status")}</label>
       <select id="ps-filter"><option value="">${U("ทุกสถานะ", "All statuses")}</option></select>
@@ -25,5 +25,6 @@ module.exports = ({ U }) => ({
         </table>
       </div>
     </div>
-    <section id="ps-panel" aria-labelledby="ps-title" hidden></section>`
+    <section id="ps-panel" aria-labelledby="ps-title" hidden></section>
+    </div>`
 });

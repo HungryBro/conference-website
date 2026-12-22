@@ -15,21 +15,27 @@
   const S = window.ReviewStore;
   const $ = (id) => document.getElementById(id);
   const en = S.lang === "en";
-  const order = Object.keys(S.CATEGORY);
-  const papers = S.list().sort((a, b) =>
-    order.indexOf(a.category) - order.indexOf(b.category) || a.id.localeCompare(b.id, "en", { numeric: true }));
+  let order = [], papers = [];
   const fields = (p) => [
-    p.id, p.title, (p.authors || []).map((a) => a.name).join(", "),
+    p.code ? `${p.id} (${p.code})` : p.id, p.title, (p.authors || []).map((a) => a.name).join(", "),
     S.label(S.CATEGORY, p.category), S.label(S.STATUS, p.status),
-    p.review && p.review.decision ? S.label(S.DECISION, p.review.decision) : ""
+    p.outcome ? S.result(p.outcome, p.reviews.map((r) => r.decision)) : p.reviews.map((r) => S.label(S.DECISION, r.decision)).join(", ")
   ];
   let shown = [];
 
-  for (const [id, map] of [["pr-category", S.CATEGORY], ["pr-status", S.STATUS]])
-    for (const key of Object.keys(map)) $(id).add(new Option(S.label(map, key), key));
-
-  $("pr-counts").innerHTML = order.map((k) =>
-    `<li>${S.esc(S.label(S.CATEGORY, k))} <strong>${papers.filter((p) => p.category === k).length}</strong></li>`).join("");
+  // runs after every sign-in, so it clears what the last one filled in
+  function start() {
+    order = Object.keys(S.CATEGORY);
+    const rank = (p) => (order.includes(p.category) ? order.indexOf(p.category) : order.length); // unknown category goes last
+    papers = S.organizer.list().sort((a, b) => rank(a) - rank(b) || a.id.localeCompare(b.id, "en", { numeric: true }));
+    for (const [id, map] of [["pr-category", S.CATEGORY], ["pr-status", S.STATUS]]) {
+      $(id).length = 1;
+      for (const key of Object.keys(map)) $(id).add(new Option(S.label(map, key), key));
+    }
+    $("pr-counts").innerHTML = order.map((k) =>
+      `<li>${S.esc(S.label(S.CATEGORY, k))} <strong>${papers.filter((p) => p.category === k).length}</strong></li>`).join("");
+    render();
+  }
 
   function render() {
     const c = $("pr-category").value, s = $("pr-status").value;
@@ -57,5 +63,5 @@
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
-  render();
+  S.gate("admin", () => S.ready.catch(() => {}).then(start));
 })();

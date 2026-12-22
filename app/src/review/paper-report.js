@@ -1,10 +1,12 @@
 // NEW-08: paper list by category with CSV export. Rows are filled by src/js/paper-report.js.
-module.exports = ({ U, note }) => ({
+module.exports = ({ U, gate }) => ({
   intro: U("รายการบทความทั้งหมดแยกตามหมวดหมู่ กรองตามสถานะ และส่งออกเป็นไฟล์ CSV",
     "All papers by category. Filter by status and export to CSV."),
   html: `
-    ${note(U("รหัสบทความในหน้านี้เป็นรหัสตัวอย่าง การออกรหัสที่ไม่ซ้ำกันเป็นงานของระบบหลังบ้าน (backend)",
-      "Paper codes on this page are sample codes. Generating unique codes is a backend task."))}
+    ${gate({ title: U("เข้าสู่ระบบผู้จัดงาน", "Organizer sign-in"), hint: U("หน้านี้สำหรับผู้จัดงานเท่านั้น ใช้บัญชีเดียวกับหลังบ้านแอดมิน", "For organizers only. Use the same account as the admin page."), settings: true })}
+    <div id="rs-app" hidden>
+    <p class="r-hint">${U("รหัสในวงเล็บคือรหัสนำเสนอตามหมวด เช่น AI-01 ออกรหัสได้ที่หลังบ้านแอดมิน แท็บ “รายงาน / ตารางเวลา”",
+      "The code in brackets is the presentation code, e.g. AI-01. Generate it on the admin page, Report tab.")}</p>
     <ul class="pr-counts" id="pr-counts" aria-label="${U("จำนวนบทความต่อหมวดหมู่", "Papers per category")}"></ul>
     <div class="pr-controls">
       <div class="r-field"><label for="pr-category">${U("หมวดหมู่", "Category")}</label>
@@ -24,5 +26,5 @@ module.exports = ({ U, note }) => ({
         <tbody id="pr-rows"></tbody>
       </table>
     </div>
-    <p class="r-mock">${U("ข้อมูลตัวอย่าง (mock) เก็บในเบราว์เซอร์นี้เท่านั้น", "Mock data, stored in this browser only.")}</p>`
+    </div>`
 });
