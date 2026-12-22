@@ -16,6 +16,8 @@ const TBA = { th: "รอประกาศ", en: "TBA" };
 const HEAD = { th: "หัวหน้า", en: "Head" };
 const SUBHEAD = { th: "รองหัวหน้า", en: "Subhead" };
 const LEAD = { th: "ผู้รับผิดชอบ", en: "Lead" };
+const MEMBER = { th: "สมาชิก", en: "Member" };
+const PR = { th: "ประชาสัมพันธ์", en: "Public Relations" };
 
 const CONFERENCE_DATA = {
   course: {
@@ -113,13 +115,16 @@ const CONFERENCE_DATA = {
     { id: "chair", name: { th: "ประธานจัดงาน", en: "General Chair" }, duty: { th: "ประสานงานภาพรวมของทุกทีม", en: "Overall coordination" },
       people: [{ role: HEAD, name: "วีรภัทร สาลีผล" }] },
     { id: "tpc", name: { th: "ฝ่ายวิชาการ", en: "Technical Chair" }, duty: { th: "พิจารณาบทความและจัดโปรแกรม", en: "Paper review and program" },
-      people: [{ role: HEAD, name: "พชร เพิ่มพูล" }, { role: SUBHEAD, name: "พัชรนันท์" }] },
+      people: [{ role: HEAD, name: "พชร เพิ่มพูล" }, { role: SUBHEAD, name: "พัชรนันท์ หทัยภรณ์พงศ์" },
+        { role: MEMBER, name: "ชิษณุชา ธัมสัตยา" }, { role: MEMBER, name: "นราธิป วิชาธีรสกุล" }, { role: MEMBER, name: "ณิชาภัทร ปัสเสนะ" }] },
     { id: "web", name: { th: "ฝ่ายเว็บไซต์และประชาสัมพันธ์", en: "Website & Public Chair" }, duty: { th: "เว็บไซต์ ระบบส่งบทความ และการประชาสัมพันธ์", en: "Website, submission system and publicity" },
-      people: [{ role: "Frontend", name: "กฤตชัย พรายศรี" }, { role: "Backend", name: "จุลพงศ์" }] },
+      people: [{ role: "Frontend", name: "กฤตชัย พรายศรี" }, { role: "Backend", name: "จุลพงศ์ ณ ลำพูน" },
+        { role: MEMBER, name: "ณัฏฐานนท์ จันทรบุตร" }, { role: PR, name: "จิระ ทดลา" }, { role: PR, name: "ธนพนธ์ แก้วแจ่มใส" }] },
     { id: "design", name: { th: "ฝ่ายออกแบบ", en: "Design" }, duty: { th: "อัตลักษณ์ของงาน โปสเตอร์ และสื่อต่าง ๆ", en: "Visual identity, posters and media" },
-      people: [{ role: LEAD, name: "เนติ" }] },
+      people: [{ role: LEAD, name: "เนติ อนันต์กุล" }, { role: MEMBER, name: "สุภมงคล ชอบรัมย์" }] },
     { id: "venue", name: { th: "ฝ่ายสถานที่และการจัดงาน", en: "Venue & Logistics" }, duty: { th: "ห้อง อุปกรณ์ และการจัดงานในวันจริง", en: "Room, equipment and event operation" },
-      people: [{ role: HEAD, name: "กมลวรรณ" }, { role: SUBHEAD, name: "ชินวัตร" }] },
+      people: [{ role: HEAD, name: "กมลวรรณ คันศร" }, { role: SUBHEAD, name: "ชินวัตร กิตติ๊ะ" },
+        { role: MEMBER, name: "วีระชัย สงวนกิตติพันธ์" }, { role: MEMBER, name: "ศุภณัฐ ฉวีวรรณ" }] },
     { id: "pub", name: { th: "ฝ่ายสิ่งพิมพ์", en: "Publication Team" }, duty: { th: "เทมเพลตบทความและรวมเล่มบทความ", en: "Templates and proceedings" },
       people: [{ role: HEAD, name: "---" }] }
   ],
@@ -147,7 +152,7 @@ const CONFERENCE_DATA = {
   ],
 
   submission: {
-    systemNote: { th: "ระบบส่งบทความจะเปิดในสัปดาห์ที่ 4", en: "The submission system opens in week 4." },
+    systemNote: { th: "ส่งบทความ ตรวจสอบสถานะ และส่งฉบับสมบูรณ์ผ่านระบบออนไลน์ได้ที่นี่", en: "Submit a paper, check its status and send the camera-ready version online." },
     length: { th: "[จำนวนหน้า]", en: "[Page limit]" },
     language: { th: "[ภาษาของบทความ]", en: "[Paper language]" },
     review: { th: "[รูปแบบการพิจารณา เช่น ไม่เปิดเผยชื่อทั้งสองฝ่าย]", en: "[Review type, e.g. double-blind]" },
@@ -156,6 +161,17 @@ const CONFERENCE_DATA = {
       { key: "latex", label: { th: "เทมเพลต LaTeX", en: "LaTeX template" }, file: "" }
     ]
   },
+
+  // ระยะเวลาพิจารณาบทความ (NEW-01) — ตัวอย่างเบื้องต้น รอทีมยืนยัน
+  reviewTimeline: [
+    { step: { th: "รับเข้า", en: "Submission" }, who: { th: "ผู้เขียน", en: "Authors" }, time: { th: "เปิดรับจนถึงวันปิดรับ (สัปดาห์ที่ 6)", en: "Until the submission deadline (week 6)" }, page: "paper-submit" },
+    { step: { th: "สแกนแบบเร็ว", en: "Quick screening" }, who: { th: "ฝ่ายวิชาการ", en: "Technical Chair" }, time: { th: "ภายใน 2 วันหลังรับเข้า", en: "Within 2 days of submission" }, page: "paper-scan" },
+    { step: { th: "ส่งต่อผู้รีวิว", en: "Assign reviewers" }, who: { th: "ฝ่ายวิชาการ", en: "Technical Chair" }, time: { th: "วันเดียวกับที่สแกนผ่าน", en: "Same day as screening" }, page: "paper-scan" },
+    { step: { th: "รีวิว", en: "Review" }, who: { th: "ผู้รีวิว", en: "Reviewers" }, time: { th: "7 วันนับจากวันที่ได้รับ", en: "7 days after assignment" }, page: "reviewer" },
+    { step: { th: "ตรวจผลและส่งกลับผู้เขียน", en: "Check and send results" }, who: { th: "ฝ่ายวิชาการ", en: "Technical Chair" }, time: { th: "2 วันหลังรีวิวเสร็จ (ไม่เกินสัปดาห์ที่ 7)", en: "2 days after review (by week 7)" }, page: "paper-results" },
+    { step: { th: "ส่งฉบับสมบูรณ์", en: "Camera-ready" }, who: { th: "ผู้เขียน", en: "Authors" }, time: { th: "5 วันหลังได้รับผล (สัปดาห์ที่ 8)", en: "5 days after results (week 8)" }, page: "camera-ready" },
+    { step: { th: "จัดหมวดและ Export ตารางนำเสนอ", en: "Group and export schedule" }, who: { th: "ฝ่ายวิชาการ", en: "Technical Chair" }, time: { th: "หลังรับฉบับสมบูรณ์ครบ", en: "After all camera-ready papers arrive" }, page: "paper-report" }
+  ],
 
   registration: {
     fee: TBA,
