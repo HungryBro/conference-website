@@ -13,7 +13,7 @@
   var base = (doc.currentScript && doc.currentScript.src) ? doc.currentScript.src.replace(/content\.js.*$/, "") : "";
 
   // ส่วนที่ไม่แก้/ไม่ทับ: ข้อความที่สคริปต์เติมเอง (วันที่ สถานะ ผลตรวจ) และตัวแก้ไขเอง
-  var SKIP = "script,style,noscript,textarea,svg,select,option,[data-date],[data-template],#submit-status,#submit-msg,#status-result,#done-id,#done-title,#done-time,#done-mail,.cpe-ui";
+  var SKIP = "script,style,noscript,textarea,svg,select,option,[data-date],[data-template],.review-app,#rg-msg,#rg-form,.cpe-ui";
   var GLOBAL = ".topbar,header,footer,.skip-link,.to-top"; // ส่วนที่ซ้ำทุกหน้า: แก้ครั้งเดียวมีผลทั้งเว็บ
 
   function norm(s) { return s.replace(/\s+/g, " ").trim(); }

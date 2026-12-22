@@ -96,6 +96,19 @@
     else setMenu(false, true);
   });
 
+  /* Sign-in menu (top right): <details> opens by itself; close it on an outside click, Escape, or when focus leaves */
+  var login = doc.querySelector(".login-menu");
+  if (login) {
+    doc.addEventListener("click", function (e) { if (!login.contains(e.target)) login.open = false; }, true);
+    login.addEventListener("focusout", function (e) { if (e.relatedTarget && !login.contains(e.relatedTarget)) login.open = false; });
+    login.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape" || !login.open) return;
+      e.stopPropagation();
+      login.open = false;
+      login.querySelector("summary").focus();
+    });
+  }
+
   /* Tabs (program)
      - arrow keys, Home and End move between tabs
      - the chosen tab is kept in the URL (?tab=1) so a shared link opens the same tab */

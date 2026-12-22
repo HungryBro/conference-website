@@ -80,7 +80,7 @@
   };
 
   // เฉพาะหน้าส่งบทความ: ตรวจซ้ำทุก 15 วินาที (เฉพาะตอนแท็บเปิดอยู่) + ทันทีเมื่อกลับมาที่แท็บ + ทันทีเมื่อแอดมินแก้ในแท็บอื่น
-  if (document.getElementById("submit-form")) {
+  if (document.getElementById("ps-form")) {
     var refresh = function () { window.CPE_REFRESH().catch(function () {}); };
     setInterval(function () { if (!document.hidden) refresh(); }, 15000);
     document.addEventListener("visibilitychange", function () { if (!document.hidden) refresh(); });
