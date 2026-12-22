@@ -323,7 +323,7 @@ const programTabs = (idPrefix) => {
           <div class="timeline-body"><div><h3>${t(it.title)}</h3>${it.note ? `<p>${t(it.note)}</p>` : ""}</div><span class="tag ${it.type}">${L(TAG[it.type])}</span></div>
         </li>`)}</ol>
     </div>`);
-  return `<div class="tabs" role="tablist" aria-label="${U("ช่วงเวลา", "Time of day")}">${tabs}</div>${panels}`;
+  return `<div class="tabs" role="tablist" aria-label="${U("ห้อง", "Room")}">${tabs}</div>${panels}`;
 };
 
 const peopleRows = (tm) => join(tm.people, (p) => `<li><span>${esc(L(p.role))}</span><span>${t(p.name)}</span></li>`);
@@ -569,13 +569,10 @@ const pages = {
     ]);
   },
 
-  program: () => subpage(U("กำหนดการวันงาน เวลาจริงจะยืนยันหลังประชุมคณะกรรมการวิชาการในสัปดาห์ที่ 7", "The conference day schedule. Times will be confirmed after the program committee meets in week 7."), [
+  program: () => subpage(U("กำหนดการวันงาน 22 มกราคม 2570 เวลา 09:00–12:00 น. แยกตามห้อง", "The conference day schedule for 22 January 2027, 09:00–12:00, by room."), [
     { id: "schedule", title: U("ตารางเวลา", "Schedule"), html: programTabs("prog") },
-    { id: "keynotes", title: U("วิทยากรรับเชิญ", "Keynote Speakers"), html: speakerCards() },
-    { id: "sessions", title: U("ช่วงการนำเสนอ", "Sessions"), html: `<div class="table-wrap"><table><thead><tr><th>${U("ช่วง", "Session")}</th><th>${U("ประเภท", "Type")}</th><th>${U("บทความ", "Papers")}</th><th>${U("ประธานช่วง", "Chair")}</th></tr></thead><tbody>
-      <tr><td>${U("บรรยาย ช่วงที่ 1", "Oral session 1")}</td><td><span class="tag oral">${L(TAG.oral)}</span></td><td>2</td><td><span class="ph">---</span></td></tr>
-      <tr><td>${U("บรรยาย ช่วงที่ 2", "Oral session 2")}</td><td><span class="tag oral">${L(TAG.oral)}</span></td><td>2</td><td><span class="ph">---</span></td></tr>
-      <tr><td>${U("โปสเตอร์", "Poster session")}</td><td><span class="tag poster">${L(TAG.poster)}</span></td><td>10</td><td><span class="ph">---</span></td></tr></tbody></table></div>` }
+    { id: "sessions", title: U("ช่วงการนำเสนอ", "Sessions"), html: `<div class="table-wrap"><table><thead><tr><th>${U("ห้อง", "Room")}</th><th>${U("ประเภท", "Type")}</th><th>${U("บทความ", "Papers")}</th><th>${U("ประธานช่วง", "Chair")}</th></tr></thead><tbody>${join(D.program, (p) => `
+      <tr><td>${L(p.tab)}</td><td><span class="tag oral">${L(TAG.oral)}</span></td><td>${p.items.filter((it) => it.type === "oral").length}</td><td><span class="ph">---</span></td></tr>`)}</tbody></table></div>` }
   ]),
 
   registration: () => {
@@ -589,7 +586,8 @@ const pages = {
 
   venue: () => subpage("", [
     { id: "place", title: U("สถานที่", "Location"), html: `<div class="grid-2"><div>${contactList()}</div>
-      <div class="venue-img">${img("hero")}<span class="cap">${U("ห้องจัดงานยังรอยืนยัน", "The room is not confirmed yet.")}</span></div></div>` },
+      <div class="venue-img">${img("hero")}<span class="cap">${t(D.venue.name)}</span></div></div>` },
+    { id: "day", title: U("ข้อมูลวันงาน", "On the Day"), html: `<ul>${join(D.venue.dayInfo, (x) => `<li>${t(x)}</li>`)}</ul>` },
     { id: "travel", title: U("การเดินทาง", "Getting There"), html: note(`<span class="ph">${U("[ข้อมูลการเดินทางและที่จอดรถ จากทีมสถานที่และการจัดงาน]", "[Travel and parking details from the Venue & Logistics team]")}</span>`) }
   ]),
 
